@@ -377,10 +377,33 @@ const starSVG=f=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2
 const stars=n=>[0,1,2].map(i=>starSVG(i<n)).join('');
 
 /* ses */
-let ac;
-function beep(ok){if(!store.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
- (ok?[523,659,784]:[240,190]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+i*.11;o.type=ok?'triangle':'square';o.frequency.value=f;
- g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(ok?.22:.05,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.2);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.22)})}catch(e){}}
+let ac,out;
+function actx(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4500;
+ const comp=ac.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=4;out=ac.createGain();out.gain.value=.6;out.connect(lp).connect(comp).connect(ac.destination)}
+ if(ac.state==='suspended')ac.resume();return ac}
+function tone(o){const a=actx(),t=a.currentTime+.01+(o.at||0),os=a.createOscillator(),g=a.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(o.f,t);
+ if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+(o.sw||o.dur*.8));let n=os;if(o.lp){const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;os.connect(f);n=f}
+ const v=o.g||.15;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(o.att||.015));g.gain.exponentialRampToValueAtTime(.0001,t+o.dur);n.connect(g).connect(out);os.start(t);os.stop(t+o.dur+.05)}
+const seq=(notes,step,base)=>notes.map((f,i)=>Object.assign({},base,{f,at:(base.at||0)+i*step}));
+const echo=(list,d,k)=>list.concat(list.map(o=>Object.assign({},o,{at:(o.at||0)+d,g:(o.g||.15)*k})));
+const SFX={
+ pond:{ok:[{f:520,f2:780,dur:.18,g:.2},{f:780,f2:1170,dur:.24,g:.14,at:.09}],
+  no:[{f:300,f2:190,dur:.3,g:.14,lp:900}],
+  win:seq([523,659,784,1047],.11,{dur:.4,g:.13}).concat([{f:262,dur:.9,g:.06,at:.3,type:'triangle'}]),
+  tick:[{f:660,dur:.1,g:.1}],go:[{f:990,dur:.3,g:.14}]},
+ space:{ok:echo([{f:660,f2:1320,dur:.28,g:.14,sw:.14},{f:1760,dur:.4,g:.04,at:.08,type:'triangle'}],.17,.35),
+  no:[{f:240,f2:110,dur:.45,g:.15,lp:600}],
+  win:echo(seq([880,1109,1319,1760],.09,{dur:.45,g:.1}),.2,.35).concat([{f:220,dur:1.3,g:.07,att:.2}]),
+  tick:[{f:880,dur:.12,g:.08}],go:[{f:440,f2:1760,dur:.45,g:.13,sw:.3}]},
+ pixel:{ok:[{f:988,dur:.08,g:.07,type:'square',lp:2200},{f:1319,dur:.24,g:.07,type:'square',lp:2200,at:.08}],
+  no:[{f:330,dur:.1,g:.06,type:'square',lp:1100},{f:247,dur:.22,g:.06,type:'square',lp:1100,at:.1}],
+  win:seq([523,659,784,1047,1319,1568],.07,{dur:.14,g:.06,type:'square',lp:2400}).concat([{f:1047,dur:.4,g:.06,type:'square',lp:2400,at:.45}]),
+  tick:[{f:523,dur:.08,g:.05,type:'square',lp:1500}],go:[{f:1047,dur:.28,g:.06,type:'square',lp:2000}]},
+ race:{ok:[{f:110,f2:330,dur:.3,g:.08,type:'sawtooth',lp:850,sw:.25},{f:1320,dur:.32,g:.12,at:.17},{f:1760,dur:.26,g:.05,at:.17}],
+  no:[{f:196,dur:.15,g:.13,type:'triangle',lp:800},{f:165,dur:.24,g:.13,type:'triangle',lp:800,at:.14}],
+  win:[{f:90,f2:440,dur:.8,g:.08,type:'sawtooth',lp:900,sw:.7}].concat(seq([1047,1319,1568,2093],.1,{dur:.4,g:.1,at:.5})),
+  tick:[{f:440,dur:.2,g:.12}],go:[{f:880,dur:.5,g:.14}]}};
+function sfx(k){if(!store.sound)return;try{(SFX[store.world]||SFX.pond)[k].forEach(tone)}catch(e){}}
 function say(t){if(!store.sound)return false;try{const s=window.speechSynthesis;if(!s)return false;const v=s.getVoices().find(v=>/^tr/i.test(v.lang));if(!v)return false;
  s.cancel();const u=new SpeechSynthesisUtterance(String(t));u.lang='tr-TR';u.voice=v;u.rate=.85;s.speak(u);return true}catch(e){return false}}
 try{speechSynthesis.getVoices()}catch(e){}
@@ -464,8 +487,8 @@ function scene(){const W=curW(),c=C();applyWorld();
  $('#worlds').innerHTML=WORLDS.map((w,i)=>`<button class="wd${w.id===W.id?' on':''}" data-w="${w.id}" aria-pressed="${w.id===W.id}"><svg viewBox="0 0 480 250" aria-hidden="true">${w.draw('w'+i)+frog(230,w.hy,1.5,w.hero)}</svg>${w.name}</button>`).join('');
  $('#bname').textContent=c.name;$('#hname').textContent=c.name;$('#hp').textContent=`${c.full} sayıların üzerinde ikişer, üçer, dörder, beşer ve onar ${c.verb}. Ona yardım et, sıradaki sayıyı bul!`;
  $('#chars').innerHTML=CHARS.map(x=>`<button class="ch${x.id===c.id?' on':''}" data-c="${x.id}" aria-pressed="${x.id===c.id}"><svg viewBox="-28 -58 56 62" aria-hidden="true">${frog(0,0,1,x.id)}</svg>${x.name}</button>`).join('')}
-$('#worlds').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;store.world=b.dataset.w;store.char=curW().hero;save();scene();renderHome();beep(true);say(curW().name)});
-$('#chars').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;store.char=b.dataset.c;save();scene();beep(true);say(C().name)});
+$('#worlds').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;store.world=b.dataset.w;store.char=curW().hero;save();scene();renderHome()});
+$('#chars').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;store.char=b.dataset.c;save();scene()});
 
 /* oyun */
 let G=null,NL=null,raf=0;
@@ -501,12 +524,11 @@ function hint(q){if(q.t==='A')return`İpucu: ${C().name} şu an ${q.seq[2]} say�
  if(q.t==='B')return`İpucu: Yan yana iki sayıya bak. Her seferinde ${q.s} ${q.d>0?'artıyor':'azalıyor'}.`;
  return`İpucu: ${q.seq[0]} ile ${q.seq[1]} arasında kaç adım var? Sayılar büyüyor mu, küçülüyor mu?`}
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled||!G||G.q.done)return;const q=G.q,fb=$('#fb');
- if(b.dataset.v===String(q.ans)){q.done=true;beep(true);for(const x of $$('.opt'))if(x!==b)x.disabled=true;b.classList.remove('show');b.classList.add('ok');
+ if(b.dataset.v===String(q.ans)){q.done=true;sfx('ok');for(const x of $$('.opt'))if(x!==b)x.disabled=true;b.classList.remove('show');b.classList.add('ok');
   fb.className='fb good';fb.textContent=pick(PRAISE);
-  if(q.t==='C')say(`${WORD[q.s]} ${dirW(q.d)}`);else say(q.ans);
   if(q.t==='A')hop(q.ans);if(q.t==='B'){const p=$('.pad.q');p.textContent=q.ans;p.className='pad got'}
   G.qi++;setTimeout(()=>{if(G&&!$('#play').hidden)nextQ()},q.t==='A'?1600:1300);
- }else{q.tries++;G.mist++;b.classList.add('no');b.disabled=true;beep(false);fb.className='fb hint';
+ }else{q.tries++;G.mist++;b.classList.add('no');b.disabled=true;sfx('no');fb.className='fb hint';
   if(q.tries>=2){const r=$$('.opt').find(x=>x.dataset.v===String(q.ans));r.classList.add('show');fb.textContent='Sorun değil! Doğru cevap parlayan kutuda, ona dokun.'}
   else fb.textContent=hint(q)}});
 $('#listen').addEventListener('click',()=>{if(!G)return;const q=G.q;let t;
@@ -536,7 +558,7 @@ function finish(){const n=G.mist<=1?3:G.mist<=4?2:1,i=G.li;store.stars[i]=Math.m
  <div class="bigstars">${stars(n)}</div>
  <p>${G.mist===0?'Hiç hata yapmadın, muhteşem!':G.mist+' kez yanlış denedin ama pes etmedin. Aferin!'}</p>
  <div class="row">${last?'':`<button class="big main" data-next>Sonraki seviye</button>`}<button class="big" data-again>Tekrar oyna</button><button class="big" data-home>Seviyeler</button></div>`;
- show('done');beep(true);say(last?'Tebrikler, sen bir ustasın!':'Seviye tamam, aferin!');confetti()}
+ show('done');sfx('win');confetti()}
 $('#done').addEventListener('click',e=>{if(e.target.closest('[data-next]'))startLevel(G.li+1);else if(e.target.closest('[data-again]'))startLevel(G.li)});
 
 /* yüzlük tablo */
@@ -548,14 +570,14 @@ function renderEx(){clearInterval(EX.timer);const max=MAX[EX.s];EX.next=EX.d>0?E
  $('#grid').innerHTML=Array.from({length:100},(_,i)=>{const n=i+1;return`<button class="cell${n>max?' dim':''}" data-n="${n}"${n>max?' tabindex="-1" aria-disabled="true"':''}>${n}</button>`}).join('');
  $('#exq').textContent=`${WORD[EX.s].charAt(0).toLocaleUpperCase('tr')+WORD[EX.s].slice(1)} ${dirW(EX.d)} sayalım! İlk sayı ${EX.next}. Ona dokun, sonra sıradakine.`;
  $('#exnote').innerHTML=NOTES[EX.s]}
-function exMark(n){const c=$(`.cell[data-n="${n}"]`);if(!c)return;c.classList.remove('no');c.classList.add('on');say(n);EX.next+=EX.d*EX.s;
- if(EX.next>MAX[EX.s]||EX.next<EX.s){clearInterval(EX.timer);beep(true);$('#exq').textContent='Bravo! Hepsini buldun. Boyalı sayılara bak: nasıl bir örüntü görüyorsun?';confetti()}
+function exMark(n){const c=$(`.cell[data-n="${n}"]`);if(!c)return;c.classList.remove('no');c.classList.add('on');EX.next+=EX.d*EX.s;
+ if(EX.next>MAX[EX.s]||EX.next<EX.s){clearInterval(EX.timer);sfx('win');$('#exq').textContent='Bravo! Hepsini buldun. Boyalı sayılara bak: nasıl bir örüntü görüyorsun?';confetti()}
  else $('#exq').textContent='Güzel! Sıradaki sayı hangisi?'}
 $('#goEx').addEventListener('click',()=>{renderEx();show('explore')});
 $('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){EX.s=+b.dataset.s;renderEx()}});
 $('#dirs').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){EX.d=+b.dataset.d;renderEx()}});
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c||c.classList.contains('dim')||c.classList.contains('on'))return;const n=+c.dataset.n;
- if(n===EX.next){clearInterval(EX.timer);exMark(n)}else{c.classList.remove('no');void c.offsetWidth;c.classList.add('no');beep(false);setTimeout(()=>c.classList.remove('no'),600)}});
+ if(n===EX.next){clearInterval(EX.timer);sfx('ok');exMark(n)}else{c.classList.remove('no');void c.offsetWidth;c.classList.add('no');sfx('no');setTimeout(()=>c.classList.remove('no'),600)}});
 $('#exShow').addEventListener('click',()=>{renderEx();EX.timer=setInterval(()=>exMark(EX.next),reduce?400:850)});
 $('#exReset').addEventListener('click',renderEx);
 
@@ -572,8 +594,8 @@ function renderRace(){raceStop();$('#rsetup').hidden=false;$('#rgame').hidden=tr
  const b=store.best[RACE.key+'-'+RACE.time];
  $('#rbest').innerHTML=b?`Bu yarıştaki rekorun: <b>${b} doğru</b>. Bakalım geçebilecek misin?`:'Süre bitmeden olabildiğince çok eksik sayıyı bul! Yanlış yaparsan süre akmaya devam eder, acele etme ama dikkatli ol.'}
 function raceStart(){$('#rsetup').hidden=true;$('#rend').hidden=true;RACE.score=0;RACE.wrong=0;$('#rscore').textContent='';
- let n=3;const c=$('#rcount');c.hidden=false;c.textContent=n;beep(false);
- RACE.cd=setInterval(()=>{n--;if(n>0){c.textContent=n;beep(false)}else{clearInterval(RACE.cd);c.hidden=true;beep(true);
+ let n=3;const c=$('#rcount');c.hidden=false;c.textContent=n;sfx('tick');
+ RACE.cd=setInterval(()=>{n--;if(n>0){c.textContent=n;sfx('tick')}else{clearInterval(RACE.cd);c.hidden=true;sfx('go');
   $('#rgame').hidden=false;RACE.on=true;RACE.end=performance.now()+RACE.time*1000;$('#rscore').textContent='0';raceQ();raceTick();RACE.timer=setInterval(raceTick,100)}},800)}
 function raceTick(){const left=Math.max(0,RACE.end-performance.now()),bar=$('#rbar');bar.style.width=(left/(RACE.time*1000)*100)+'%';bar.classList.toggle('low',left<10000);
  $('#rtime').textContent=Math.ceil(left/1000)+' saniye';if(left<=0)raceEnd()}
@@ -584,16 +606,16 @@ function raceQ(){const L=RACE.key==='mix'?{steps:[2,3,4,5,10],dirs:[1,-1],mix:tr
  $('#rstage').innerHTML=`<div class="boxes">${q.seq.map((n,i)=>`${i?'<span class="arrow" aria-hidden="true">›</span>':''}<span class="pad${i===q.bi?' q':''}">${i===q.bi?'?':n}</span>`).join('')}</div>`;
  $('#ropts').innerHTML=numOpts(q.ans,q.s,4).map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('')}
 $('#ropts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled||!RACE.on||RACE.q.done)return;
- if(+b.dataset.v===RACE.q.ans){RACE.q.done=true;RACE.score++;$('#rscore').textContent=RACE.score;beep(true);b.classList.add('ok');
+ if(+b.dataset.v===RACE.q.ans){RACE.q.done=true;RACE.score++;$('#rscore').textContent=RACE.score;sfx('ok');b.classList.add('ok');
   const p=$('#rstage .pad.q');p.textContent=RACE.q.ans;p.className='pad got';setTimeout(()=>{if(RACE.on)raceQ()},350)}
- else{RACE.wrong++;b.classList.add('no');b.disabled=true;beep(false)}});
+ else{RACE.wrong++;b.classList.add('no');b.disabled=true;sfx('no')}});
 function raceEnd(){raceStop();$('#rgame').hidden=true;const k=RACE.key+'-'+RACE.time,prev=store.best[k]||0,rec=RACE.score>prev;
  if(rec){store.best[k]=RACE.score;save()}const lbl=RKEYS.find(r=>r[0]===RACE.key)[1];
  $('#rend').innerHTML=`<svg viewBox="-60 -114 120 120" width="130" height="130" aria-hidden="true">${frog(0,0,2)}</svg>
  <h1>Süre bitti!</h1><div class="bignum">${RACE.score}</div><p style="font-size:20px">doğru cevap (${lbl}, ${RACE.time} saniye)</p>
  <p style="font-size:20px;font-weight:800;color:var(--ok)">${rec&&RACE.score>0?(prev?`Yeni rekor! Eski rekorun ${prev} idi.`:'İlk rekorun bu!'):prev?`Rekorun ${prev}. Bir dahaki sefere geçebilirsin!`:'Tekrar dene, daha çok bileceksin!'}</p>
  <div class="row"><button class="big main" data-ragain>Tekrar yarış</button><button class="big" data-rset>Ayarları değiştir</button><button class="big" data-home>Seviyeler</button></div>`;
- $('#rend').hidden=false;if(rec&&RACE.score>0)confetti();say(RACE.score+' doğru!')}
+ $('#rend').hidden=false;if(rec&&RACE.score>0){confetti();sfx('win')}}
 $('#goRace').addEventListener('click',()=>{renderRace();show('race')});
 $('#rsteps').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){RACE.key=b.dataset.k;renderRace()}});
 $('#rtimes').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){RACE.time=+b.dataset.t;renderRace()}});
