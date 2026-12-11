@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zıpzıp Ritmik Sayma</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zıpzıp">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#e6f4ff">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE: neşeli, sıcak; 7-8 yaşında bir çocuğa konuşan oyun
+   IDEA: bir gölet; kurbağa Zıpzıp nilüfer yaprakları arasında ritmik zıplıyor
+   PICTURE: sayı doğrusu üzerinde yaylarla zıplayan kurbağa; yüzlük tablo
+   COLOUR and TYPE: gölet mavisi, çimen yeşili, güneş turuncusu; Baloo 2 + Nunito
+   LAYOUT: tek sütun, büyük dokunma hedefleri, telefonda alt alta */
+:root{color-scheme:light dark;
+--bg:light-dark(#e6f4ff,#0c2034);--ink:light-dark(#14304d,#eaf4ff);--soft:light-dark(#4f6b88,#a9c1da);
+--card:light-dark(#fff,#16324f);--line:light-dark(#c9def3,#0a1a2b);--pond:#2d7ff9;--grass:#3fb35f;--sun:#ff8a3d;
+--ok:#1f9d55;--bad:#e0475b;--water:linear-gradient(light-dark(#c4e8ff,#123c63),light-dark(#72bcff,#1c5996));--lc:#2d7ff9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.num{font-family:'Baloo 2',Nunito,system-ui,sans-serif}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-size:28px;line-height:1.1;margin:28px 0 12px}
+p{margin:0 0 10px}
+.wrap{max-width:1000px;margin:0 auto;padding:max(clamp(14px,3vw,28px),env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) max(clamp(14px,3vw,28px),env(safe-area-inset-bottom)) max(4vw,14px,env(safe-area-inset-left))}
+body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{cursor:pointer;color:inherit;font-weight:700}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font:800 22px 'Baloo 2'}
+.brand svg{width:44px;height:40px}
+.pill{min-height:44px;padding:6px 16px;border-radius:999px;border:0;background:var(--card);box-shadow:0 3px 0 var(--line);font-size:16px;display:inline-flex;align-items:center;gap:6px}
+.pill svg{width:20px;height:20px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:center;margin-top:10px}
+.hero p{font-size:18px;color:var(--soft);max-width:34em}
+.scene{width:100%;height:auto;display:block;border-radius:28px}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.lv{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:24px;border:0;background:var(--card);box-shadow:0 5px 0 var(--line);min-height:96px;transition:transform .15s}
+.lv:not([disabled]):hover{transform:translateY(-3px)}
+.lv[disabled]{opacity:.45;cursor:not-allowed}
+.badge{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 28px 'Baloo 2';box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.badge svg{width:30px;height:30px}
+.lv b{display:block;font-size:20px;line-height:1.1}
+.lv small{display:block;color:var(--soft);font:600 14px Nunito;margin:2px 0 4px}
+.stars{display:flex;gap:2px;color:var(--soft)}.stars svg{width:20px;height:20px}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.ch{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px 8px;border-radius:20px;border:0;background:var(--card);box-shadow:0 4px 0 var(--line);font-size:15px;line-height:1.1;min-height:120px}
+.ch svg{width:64px;height:66px}
+.ch.on{outline:4px solid var(--sun);outline-offset:-4px;background:light-dark(#fff3e8,#3a2a1c)}
+.explore-card{display:flex;align-items:center;gap:16px;width:100%;margin-top:14px;padding:16px;border-radius:24px;border:0;background:var(--pond);color:#fff;text-align:left;box-shadow:0 5px 0 #1a5cc2}
+.explore-card .mini{flex:none;display:grid;grid-template-columns:repeat(5,14px);gap:3px}
+.explore-card .mini i{width:14px;height:14px;border-radius:4px;background:rgba(255,255,255,.35)}
+.explore-card .mini i.y{background:#ffc83d}
+.explore-card b{font-size:22px;display:block}.explore-card span{font:600 15px Nunito}
+details{margin-top:28px;background:var(--card);border-radius:20px;padding:14px 18px;font-size:16px}
+summary{cursor:pointer;font-weight:800;min-height:28px}
+.linkbtn{background:none;border:0;color:var(--soft);text-decoration:underline;font:600 14px Nunito;min-height:44px;padding:0}
+/* oyun */
+.dots{display:flex;gap:6px}.dots i{width:14px;height:14px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2px var(--line)}
+.dots i.d{background:var(--lc);box-shadow:none}.dots i.c{background:var(--sun);box-shadow:none;transform:scale(1.2)}
+.ptitle{font:800 24px 'Baloo 2';color:var(--lc)}
+.q{font:700 clamp(21px,4vw,28px)/1.25 'Baloo 2';margin:16px 0 12px;text-wrap:balance}
+.fig{position:relative;height:240px;border-radius:26px;background:var(--water);overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.arcl{fill:var(--ink);font:800 17px 'Baloo 2'}.tl{fill:var(--ink);font:800 20px 'Baloo 2'}.tm{fill:var(--soft);font:700 14px 'Baloo 2'}
+.boxes{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:34px 10px;border-radius:26px;background:var(--water)}
+.pad{width:clamp(50px,14vw,92px);aspect-ratio:1;border-radius:50%;background:var(--grass);color:#fff;display:grid;place-items:center;font:800 clamp(22px,6vw,38px) 'Baloo 2';box-shadow:inset 0 -7px 0 rgba(0,0,0,.18),0 4px 0 rgba(0,0,0,.08)}
+.pad.q{background:#fff;color:var(--sun);border:4px dashed var(--sun);box-shadow:none;margin:0}
+.pad.got{background:var(--sun);animation:pop .4s}
+.arrow{color:#fff;font:800 22px 'Baloo 2';text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.opt{font-size:clamp(30px,8vw,46px);min-height:88px;border-radius:24px;border:0;background:var(--card);box-shadow:0 6px 0 var(--line);transition:transform .1s}
+.opt:active{transform:translateY(3px)}
+.opts.txt .opt{font-size:clamp(18px,4.4vw,24px);line-height:1.15;padding:8px}
+.opt:disabled{opacity:.45;cursor:default}
+.opt.ok{background:var(--ok);color:#fff;opacity:1}.opt.no{background:var(--bad);color:#fff;animation:shake .4s}
+.opt.show{outline:5px dashed var(--ok);outline-offset:3px;animation:pulse 1s infinite}
+.fb{min-height:56px;margin-top:16px;font:700 20px/1.3 'Baloo 2';text-align:center}
+.fb.good{color:var(--ok)}.fb.hint{color:var(--sun)}
+/* sonuç */
+.done{text-align:center;padding-top:20px}
+.done .bigstars{display:flex;justify-content:center;gap:10px;margin:10px 0 16px}.done .bigstars svg{width:64px;height:64px;color:var(--soft)}
+.done .row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:20px}
+.big{min-height:56px;padding:8px 24px;border-radius:999px;border:0;font-size:20px;background:var(--card);box-shadow:0 5px 0 var(--line)}
+.big.main{background:var(--lc);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+/* yüzlük tablo */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{min-height:48px;min-width:64px;padding:6px 14px;border-radius:16px;border:0;background:var(--card);box-shadow:0 4px 0 var(--line);font-size:18px}
+.chip.on{background:var(--lc);color:#fff}
+.h100{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;max-width:620px;margin:0 auto}
+.cell{aspect-ratio:1;border:0;border-radius:10px;background:var(--card);font:700 clamp(13px,3.3vw,21px) 'Baloo 2';padding:0;box-shadow:0 2px 0 var(--line)}
+.cell.dim{opacity:.3;cursor:default}
+.cell.on{background:var(--lc);color:#fff;animation:pop .35s}
+.cell.no{animation:shake .4s;background:var(--bad);color:#fff}
+.timer{height:18px;border-radius:9px;background:var(--card);overflow:hidden;margin-top:14px;box-shadow:inset 0 0 0 2px var(--line)}
+.timer i{display:block;height:100%;width:100%;background:var(--grass);border-radius:9px}.timer i.low{background:var(--bad)}
+.rtime{text-align:right;font:800 18px 'Baloo 2';color:var(--soft);margin-top:4px}
+.score{font:800 28px 'Baloo 2';color:var(--sun)}
+.opts.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.count{position:fixed;inset:0;display:grid;place-items:center;font:800 min(40vw,180px) 'Baloo 2';color:var(--sun);background:color-mix(in srgb,var(--bg) 85%,transparent);z-index:8}
+.race-card{background:var(--sun);box-shadow:0 5px 0 #c4621f}
+.race-card svg{flex:none;width:58px;height:58px}
+.bignum{font:800 clamp(64px,16vw,110px)/1 'Baloo 2';color:var(--sun)}
+.note{background:var(--card);border-radius:20px;padding:14px 18px;margin:16px auto 0;max-width:620px;font-size:17px}
+.note b{color:var(--lc)}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.scene{order:-1}}
+@media(max-width:480px){.opts.four{grid-template-columns:repeat(2,minmax(0,1fr))}.arrow{display:none}.opts{gap:8px}.fig{height:210px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="brand"><svg id="logo" viewBox="-28 -54 56 58" aria-hidden="true"></svg><span id="bname">Zıpzıp</span></div>
+    <button class="pill" id="snd" aria-pressed="true"></button>
+  </div>
+
+  <section class="screen" id="home">
+    <div class="hero">
+      <div>
+        <h1><span id="hname">Zıpzıp</span> ile ritmik sayma</h1>
+        <p id="hp"></p>
+      </div>
+      <svg class="scene" id="scene" viewBox="0 0 480 250" role="img" aria-label="Kahraman sayılar arasında ikişer zıplıyor"></svg>
+    </div>
+    <h2>Kahramanını seç</h2>
+    <div class="chars" id="chars"></div>
+    <h2>Seviyeler</h2>
+    <div class="levels" id="levels"></div>
+    <button class="explore-card" id="goEx">
+      <span class="mini" aria-hidden="true"><i></i><i class="y"></i><i></i><i class="y"></i><i></i><i class="y"></i><i></i><i class="y"></i><i></i><i class="y"></i></span>
+      <span><b>Yüzlük tabloda keşfet</b><span>Sayıları boya, gizli örüntüyü bul</span></span>
+    </button>
+    <button class="explore-card race-card" id="goRace">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="17" fill="#fff"/><circle cx="24" cy="27" r="13" fill="none" stroke="#c4621f" stroke-width="3"/><path d="M24 27V18M24 27l6 4" stroke="#14304d" stroke-width="3.4" stroke-linecap="round"/><rect x="19" y="4" width="10" height="5" rx="2" fill="#fff"/></svg>
+      <span><b>Süreli yarış</b><span>Süre bitmeden kaç soru bilebilirsin? Rekorunu kır!</span></span>
+    </button>
+    <details>
+      <summary>Anne baba için</summary>
+      <p>Oyun, MEB Türkiye Yüzyılı Maarif Modeli 2. sınıf matematik programındaki <b>MAT.2.1.4 “İleriye ve geriye doğru ritmik sayabilme”</b> öğrenme çıktısına göre kuruldu: 20 içinde ikişer, 30 içinde üçer, 40 içinde dörder, 100 içinde beşer (ve programın önerdiği gibi 100 içinde onar) ileri ve geri sayma, yüzlük tabloda gözlem ve örüntüyü genelleme.</p>
+      <p>Seviyeler kolaydan zora gider. Her seviyede 10 soru (usta seviyesinde 15) var: sayı doğrusunda zıplama, eksik sayıyı bulma ve “kaçar kaçar gidiyor?” soruları var. Son seviye karışıktır ve 0’dan başlamayan dizileri de içerir (ör. 3, 13, 23…). Süreli yarışta 30, 60 ya da 90 saniyede olabildiğince çok eksik sayı bulunur; her sayma türünün rekoru ayrı tutulur. Yıldızlar ve rekorlar bu cihazda saklanır.</p>
+      <p><a target="_blank" href="https://tymm.meb.gov.tr/ilkokul-matematik-dersi/unite/116">MEB öğretim programı sayfası</a></p>
+      <button class="linkbtn" id="unlock"></button>
+    </details>
+  </section>
+
+  <section class="screen" id="play" hidden>
+    <div class="bar">
+      <button class="pill" data-home>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Seviyeler</button>
+      <span class="ptitle" id="ptitle"></span>
+      <div class="dots" id="dots"></div>
+    </div>
+    <p class="q" id="q"></p>
+    <div id="stage"></div>
+    <div class="opts" id="opts"></div>
+    <p class="fb" id="fb" aria-live="polite"></p>
+    <div style="text-align:center"><button class="pill" id="listen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sayıları dinle</button></div>
+  </section>
+
+  <section class="screen done" id="done" hidden></section>
+
+  <section class="screen" id="race" hidden>
+    <div class="bar">
+      <button class="pill" data-home>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Seviyeler</button>
+      <span class="ptitle">Süreli yarış</span>
+      <span class="score" id="rscore" aria-live="polite"></span>
+    </div>
+    <div id="rsetup">
+      <p class="q">Hangi sayma ile yarışalım?</p>
+      <div class="chips" id="rsteps"></div>
+      <p class="q">Ne kadar süre?</p>
+      <div class="chips" id="rtimes"></div>
+      <p class="note" id="rbest"></p>
+      <div style="text-align:center;margin-top:20px"><button class="big main" id="rstart">Yarışa başla!</button></div>
+    </div>
+    <div id="rgame" hidden>
+      <div class="timer"><i id="rbar"></i></div>
+      <div class="rtime" id="rtime"></div>
+      <p class="q" id="rq"></p>
+      <div id="rstage"></div>
+      <div class="opts four" id="ropts"></div>
+    </div>
+    <div class="done" id="rend" hidden></div>
+  </section>
+  <div class="count" id="rcount" hidden></div>
+
+  <section class="screen" id="explore" hidden>
+    <div class="bar">
+      <button class="pill" data-home>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Seviyeler</button>
+      <span class="ptitle">Yüzlük tablo</span>
+    </div>
+    <div class="chips" id="steps"></div>
+    <div class="chips" id="dirs"></div>
+    <p class="q" id="exq" aria-live="polite"></p>
+    <div class="h100" id="grid"></div>
+    <div class="chips" style="justify-content:center"><button class="chip" id="exShow">Bana göster</button><button class="chip" id="exReset">Baştan başla</button></div>
+    <p class="note" id="exnote"></p>
+  </section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const WORD={2:'ikişer',3:'üçer',4:'dörder',5:'beşer',10:'onar'};
+const SHORT={2:"2'şer",3:"3'er",4:"4'er",5:"5'er",10:"10'ar"};
+const MAX={2:20,3:30,4:40,5:100,10:100};
+const COL={2:'#2d7ff9',3:'#ff8a3d',4:'#e0475b',5:'#13a89e',10:'#3fb35f'};
+const LEVELS=[
+ {t:'İkişer ileri',d:'20 içinde: 0, 2, 4…',steps:[2],dirs:[1],c:'#2d7ff9',b:'2'},
+ {t:'İkişer geri',d:"20'den geriye: 20, 18…",steps:[2],dirs:[-1],c:'#7b5cff',b:'2'},
+ {t:'Üçer sayalım',d:'30 içinde ileri ve geri',steps:[3],dirs:[1,-1],c:'#ff8a3d',b:'3'},
+ {t:'Dörder sayalım',d:'40 içinde ileri ve geri',steps:[4],dirs:[1,-1],c:'#e0475b',b:'4'},
+ {t:'Beşer sayalım',d:'100 içinde ileri ve geri',steps:[5],dirs:[1,-1],c:'#13a89e',b:'5'},
+ {t:'Onar sayalım',d:'100 içinde ileri ve geri',steps:[10],dirs:[1,-1],c:'#3fb35f',b:'10'},
+ {t:'Usta zıplayıcı',d:'Hepsi karışık, kuralı bul',steps:[2,3,4,5,10],dirs:[1,-1],c:'#c2410c',mix:true}
+];
+const PRAISE=['Harika!','Süper!','Aferin sana!','Çok güzel!','Tam isabet!','Bravo!'];
+const NOTES={
+ 2:'<b>İkişer</b> sayınca hep çift sayılara konarız. Birler basamağı 0, 2, 4, 6 ya da 8 olur. Tabloda dik sütunlar çıkar.',
+ 3:'<b>Üçer</b> sayınca iki kareyi atlayıp üçüncüsüne konarız. Tabloda yan yana eğik çizgiler oluşur.',
+ 4:'<b>Dörder</b> saymak, iki kere ikişer zıplamak gibidir. Konduğumuz sayılar hep çift!',
+ 5:'<b>Beşer</b> sayınca birler basamağı hep 5 ya da 0 olur. Tabloda iki düz sütun çıkar.',
+ 10:'<b>Onar</b> sayınca birler basamağı hep 0 kalır, onlar basamağı birer birer artar. Tablonun en sağ sütunu!'
+};
+let store={stars:[],all:false,sound:true};
+try{Object.assign(store,JSON.parse(localStorage.getItem('zipzip-ritmik')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('zipzip-ritmik',JSON.stringify(store))}catch(e){}};
+if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dirW=d=>d>0?'ileri':'geri';
+
+const SH='<ellipse cx="0" cy="1" rx="19" ry="4" fill="rgba(0,0,0,.18)"/>';
+const DRAW={
+frog:()=>SH+`
+<ellipse cx="0" cy="1" rx="21" ry="4" fill="rgba(0,0,0,.18)"/>
+<ellipse cx="-16" cy="-3" rx="8" ry="4" fill="#2f9a4d"/><ellipse cx="16" cy="-3" rx="8" ry="4" fill="#2f9a4d"/>
+<ellipse cx="0" cy="-14" rx="20" ry="14" fill="#3fb35f"/><ellipse cx="0" cy="-9" rx="12" ry="7" fill="#b9f0a9"/>
+<circle cx="-9" cy="-27" r="8" fill="#3fb35f"/><circle cx="9" cy="-27" r="8" fill="#3fb35f"/>
+<circle cx="-9" cy="-28" r="5.2" fill="#fff"/><circle cx="9" cy="-28" r="5.2" fill="#fff"/>
+<circle cx="-8" cy="-28" r="2.7" fill="#14304d"/><circle cx="10" cy="-28" r="2.7" fill="#14304d"/>
+<circle cx="-13" cy="-17" r="2.6" fill="#ff9fb0"/><circle cx="13" cy="-17" r="2.6" fill="#ff9fb0"/>
+<path d="M-7 -18 Q0 -12 7 -18" stroke="#14304d" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+bunny:()=>SH+`<g stroke="#bfb3a6" stroke-width="1.5"><ellipse cx="-6" cy="-42" rx="5" ry="13" fill="#f6f2ee" transform="rotate(-12 -6 -42)"/><ellipse cx="6" cy="-42" rx="5" ry="13" fill="#f6f2ee" transform="rotate(12 6 -42)"/>
+<ellipse cx="0" cy="-11" rx="15" ry="11" fill="#f6f2ee"/><ellipse cx="-10" cy="-2" rx="7" ry="3.5" fill="#f6f2ee"/><ellipse cx="10" cy="-2" rx="7" ry="3.5" fill="#f6f2ee"/><circle cx="0" cy="-26" r="12" fill="#f6f2ee"/></g>
+<ellipse cx="-6" cy="-42" rx="2.2" ry="9" fill="#ffb3c1" transform="rotate(-12 -6 -42)"/><ellipse cx="6" cy="-42" rx="2.2" ry="9" fill="#ffb3c1" transform="rotate(12 6 -42)"/>
+<circle cx="-4.5" cy="-28" r="2.6" fill="#14304d"/><circle cx="4.5" cy="-28" r="2.6" fill="#14304d"/><ellipse cx="0" cy="-23" rx="2.4" ry="1.7" fill="#ff7a93"/>
+<circle cx="-8" cy="-22" r="2.4" fill="#ffc2cd"/><circle cx="8" cy="-22" r="2.4" fill="#ffc2cd"/><rect x="-2" y="-21" width="4" height="3.5" rx="1" fill="#fff" stroke="#bfb3a6"/>`,
+pirate:()=>SH+`<rect x="-8" y="-12" width="6" height="12" rx="2" fill="#1d3a6b"/><rect x="2" y="-12" width="6" height="12" rx="2" fill="#1d3a6b"/>
+<rect x="-12" y="-28" width="24" height="18" rx="6" fill="#fff" stroke="#c9d6e3"/><rect x="-12" y="-24" width="24" height="3" fill="#2d7ff9"/><rect x="-12" y="-18" width="24" height="3" fill="#2d7ff9"/>
+<circle cx="-14" cy="-20" r="3.6" fill="#e9b48a"/><circle cx="14" cy="-20" r="3.6" fill="#e9b48a"/><circle cx="0" cy="-38" r="11.5" fill="#e9b48a"/>
+<path d="M-12 -39 Q0 -55 12 -39 Z" fill="#e0475b"/><path d="M11 -42 l9 -3 l-3 8 z" fill="#e0475b"/><circle cx="-4" cy="-45" r="1.6" fill="#fff"/><circle cx="4" cy="-46" r="1.6" fill="#fff"/>
+<circle cx="-4" cy="-36" r="2" fill="#14304d"/><circle cx="4" cy="-36" r="2" fill="#14304d"/><path d="M-4 -31 Q0 -28 4 -31" stroke="#14304d" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<circle cx="0" cy="-14" r="2.5" fill="#ffc83d" stroke="#c48a00"/>`,
+astro:()=>SH+`<g stroke="#b8c4d0" stroke-width="1.5"><rect x="-9" y="-12" width="7" height="12" rx="3" fill="#fff"/><rect x="2" y="-12" width="7" height="12" rx="3" fill="#fff"/>
+<rect x="-13" y="-30" width="26" height="21" rx="8" fill="#fff"/><circle cx="0" cy="-40" r="14" fill="#fff"/></g>
+<ellipse cx="0" cy="-40" rx="10" ry="8" fill="#2d7ff9"/><ellipse cx="-3" cy="-43" rx="3.5" ry="2" fill="#fff" opacity=".75"/><circle cx="0" cy="-20" r="3.5" fill="#ff8a3d"/><rect x="-8" y="-25" width="5" height="3" rx="1" fill="#e0475b"/>`,
+bee:()=>`<ellipse cx="0" cy="3" rx="14" ry="3" fill="rgba(0,0,0,.12)"/><g transform="translate(0 -6)"><ellipse cx="-14" cy="-31" rx="7" ry="10" fill="#fff" opacity=".85" stroke="#b8d8f0" transform="rotate(-25 -14 -31)"/><ellipse cx="14" cy="-31" rx="7" ry="10" fill="#fff" opacity=".85" stroke="#b8d8f0" transform="rotate(25 14 -31)"/>
+<path d="M-5 -30 Q-8 -40 -10 -42 M5 -30 Q8 -40 10 -42" stroke="#14304d" stroke-width="2" fill="none"/><circle cx="-10" cy="-42" r="2.4" fill="#14304d"/><circle cx="10" cy="-42" r="2.4" fill="#14304d"/>
+<circle cx="0" cy="-18" r="15" fill="#ffc83d" stroke="#d99a00" stroke-width="1.5"/><rect x="-14" y="-17" width="28" height="4" fill="#14304d"/><rect x="-11" y="-10" width="22" height="4" rx="2" fill="#14304d"/><path d="M-3 -3 L0 4 L3 -3Z" fill="#14304d"/>
+<circle cx="-5" cy="-23" r="3.6" fill="#fff"/><circle cx="5" cy="-23" r="3.6" fill="#fff"/><circle cx="-4.4" cy="-23" r="2" fill="#14304d"/><circle cx="5.6" cy="-23" r="2" fill="#14304d"/><circle cx="-10" cy="-20" r="2" fill="#ff9fb0"/><circle cx="10" cy="-20" r="2" fill="#ff9fb0"/></g>`,
+robot:()=>SH+`<rect x="-9" y="-10" width="6" height="10" rx="2" fill="#6b7c8f"/><rect x="3" y="-10" width="6" height="10" rx="2" fill="#6b7c8f"/>
+<rect x="-13" y="-27" width="26" height="18" rx="5" fill="#9fb2c6"/><circle cx="0" cy="-18" r="4" fill="#ffc83d"/><rect x="-17" y="-24" width="4" height="10" rx="2" fill="#6b7c8f"/><rect x="13" y="-24" width="4" height="10" rx="2" fill="#6b7c8f"/>
+<line x1="0" y1="-45" x2="0" y2="-52" stroke="#6b7c8f" stroke-width="2.5"/><circle cx="0" cy="-53" r="3.2" fill="#e0475b"/><rect x="-12" y="-46" width="24" height="18" rx="5" fill="#c3d2e2"/>
+<rect x="-8" y="-42" width="16" height="9" rx="3" fill="#14304d"/><rect x="-6" y="-40" width="4" height="4" rx="1" fill="#46e0ff"/><rect x="2" y="-40" width="4" height="4" rx="1" fill="#46e0ff"/>`,
+cat:()=>SH+`<path d="M12 -8 Q26 -12 22 -28" stroke="#4a4a5c" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="-11" rx="14" ry="11" fill="#4a4a5c"/><ellipse cx="-9" cy="-2" rx="6" ry="3.2" fill="#4a4a5c"/><ellipse cx="9" cy="-2" rx="6" ry="3.2" fill="#4a4a5c"/>
+<path d="M-11 -34 L-10 -46 L-3 -38Z M11 -34 L10 -46 L3 -38Z" fill="#4a4a5c"/><circle cx="0" cy="-28" r="12" fill="#4a4a5c"/><rect x="-12" y="-35" width="24" height="5" fill="#e0475b"/><path d="M11 -34 l9 -2 l-3 6z" fill="#e0475b"/>
+<ellipse cx="-4.5" cy="-26" rx="3.4" ry="3.8" fill="#ffd23f"/><ellipse cx="4.5" cy="-26" rx="3.4" ry="3.8" fill="#ffd23f"/><ellipse cx="-4.5" cy="-26" rx="1.3" ry="2.8" fill="#14304d"/><ellipse cx="4.5" cy="-26" rx="1.3" ry="2.8" fill="#14304d"/>
+<path d="M-1.6 -21 h3.2 l-1.6 1.8z" fill="#ff9fb0"/><path d="M-6 -19 h-8 M6 -19 h8" stroke="#c9c9d6" stroke-width="1"/>`,
+dolphin:()=>SH+`<path d="M-22 -4 Q-14 -34 12 -28 Q22 -26 26 -19 Q18 -19 13 -15 Q2 -8 -10 -8 L-20 2 L-24 -6Z" fill="#4f9fe0"/><path d="M-12 -10 Q2 -10 12 -16 Q4 -20 -8 -18Z" fill="#cbe7ff"/>
+<path d="M-3 -31 L3 -42 L8 -29Z" fill="#3b86c6"/><circle cx="13" cy="-24" r="2.2" fill="#14304d"/><path d="M18 -19 Q21 -17 24 -19" stroke="#14304d" stroke-width="1.5" fill="none"/>`
+};
+const CHARS=[
+ {id:'frog',name:'Zıpzıp',full:'Kurbağa Zıpzıp',verb:'zıplıyor'},
+ {id:'bunny',name:'Pıtırcık',full:'Tavşan Pıtırcık',verb:'zıplıyor'},
+ {id:'pirate',name:'Kaptan Dalga',full:'Korsan Kaptan Dalga',verb:'zıplıyor'},
+ {id:'cat',name:'Gölge',full:'Ninja kedi Gölge',verb:'zıplıyor'},
+ {id:'astro',name:'Yıldız',full:'Astronot Yıldız',verb:'uçuyor'},
+ {id:'robot',name:'Bip',full:'Robot Bip',verb:'zıplıyor'},
+ {id:'bee',name:'Bızbız',full:'Arı Bızbız',verb:'uçuyor'},
+ {id:'dolphin',name:'Dalgacık',full:'Yunus Dalgacık',verb:'zıplıyor'}];
+const C=()=>CHARS.find(c=>c.id===store.char)||CHARS[0];
+function frog(x,y,k,id){return `<g transform="translate(${x} ${y}) scale(${k})">${DRAW[id||C().id]()}</g>`}
+const starSVG=f=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${f?'#ffc83d':'none'}" stroke="${f?'#e0a100':'currentColor'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const stars=n=>[0,1,2].map(i=>starSVG(i<n)).join('');
+
+/* ses */
+let ac;
+function beep(ok){if(!store.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+ (ok?[523,659,784]:[240,190]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+i*.11;o.type=ok?'triangle':'square';o.frequency.value=f;
+ g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(ok?.22:.05,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.2);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.22)})}catch(e){}}
+function say(t){if(!store.sound)return false;try{const s=window.speechSynthesis;if(!s)return false;const v=s.getVoices().find(v=>/^tr/i.test(v.lang));if(!v)return false;
+ s.cancel();const u=new SpeechSynthesisUtterance(String(t));u.lang='tr-TR';u.voice=v;u.rate=.85;s.speak(u);return true}catch(e){return false}}
+try{speechSynthesis.getVoices()}catch(e){}
+function paintSnd(){const b=$('#snd');b.setAttribute('aria-pressed',store.sound);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${store.sound?'<path d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>':'<path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>Ses ${store.sound?'açık':'kapalı'}`}
+$('#snd').addEventListener('click',()=>{store.sound=!store.sound;save();paintSnd();try{speechSynthesis.cancel()}catch(e){}});
+
+function confetti(){if(reduce)return;const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);
+ const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d'),cols=['#2d7ff9','#3fb35f','#ff8a3d','#ffc83d','#e0475b','#7b5cff'];
+ const P=Array.from({length:150},()=>({x:W/2,y:H*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*13-4,r:Math.random()*7+5,c:pick(cols),a:Math.random()*6}));
+ const t0=performance.now();(function f(t){x.clearRect(0,0,W,H);for(const p of P){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()}
+ if(t-t0<2600)requestAnimationFrame(f);else c.remove()})(t0)}
+
+function show(id){for(const s of $$('.screen'))s.hidden=s.id!==id;scrollTo(0,0);try{speechSynthesis.cancel()}catch(e){}}
+
+/* ana ekran */
+function renderHome(){
+ $('#levels').innerHTML=LEVELS.map((L,i)=>{const open=store.all||i===0||(store.stars[i-1]||0)>0;
+  return `<button class="lv" data-i="${i}" ${open?'':'disabled'}><span class="badge" style="background:${L.c}">${L.mix?'<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#fff"/></svg>':L.b}</span>
+  <span><b>${i+1}. ${L.t}</b><small>${open?L.d:'Önceki seviyeyi bitir, bu açılsın'}</small><span class="stars">${stars(store.stars[i]||0)}</span></span></button>`}).join('');
+ $('#unlock').textContent=store.all?'Seviye kilitlerini geri aç':'Tüm seviyelerin kilidini aç';
+}
+$('#levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)startLevel(+b.dataset.i)});
+$('#unlock').addEventListener('click',()=>{store.all=!store.all;save();renderHome()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){clearInterval(EX.timer);raceStop();renderHome();show('home')}});
+
+function scene(){const pads=[[50,200,0],[140,170,2],[230,190,4],[320,160,6],[410,185,8]];let h=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcff"/><stop offset="1" stop-color="#2d7ff9"/></linearGradient></defs>
+ <rect width="480" height="250" fill="url(#sky)"/><circle cx="420" cy="48" r="26" fill="#ffc83d"/><circle cx="420" cy="48" r="36" fill="#ffc83d" opacity=".25"/>
+ <path d="M0 130 Q120 110 240 128 T480 120 V250 H0Z" fill="#1f63d1" opacity=".55"/>
+ <path d="M0 236 Q40 200 60 236 M455 236 Q470 196 480 236" stroke="#3fb35f" stroke-width="6" fill="none"/>`;
+ for(let i=1;i<pads.length;i++){const[a,b]=[pads[i-1],pads[i]];const m=(a[0]+b[0])/2,top=Math.min(a[1],b[1])-70;
+  h+=`<path d="M${a[0]} ${a[1]-6} Q${m} ${top} ${b[0]} ${b[1]-6}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/><text x="${m}" y="${top+26}" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-weight="800" font-size="20">+2</text>`}
+ for(const[x,y,n] of pads)h+=`<ellipse cx="${x}" cy="${y}" rx="36" ry="12" fill="#3fb35f"/><path d="M${x} ${y} L${x+30} ${y-6} L${x+28} ${y+3}Z" fill="#1f63d1" opacity=".7"/><ellipse cx="${x}" cy="${y-3}" rx="34" ry="9" fill="#5fcf7c"/><text x="${x}" y="${y+40}" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-weight="800" font-size="28">${n}</text>`;
+ h+=frog(230,184,1.5);$('#scene').innerHTML=h;$('#logo').innerHTML=frog(0,2,1);const c=C();
+ $('#bname').textContent=c.name;$('#hname').textContent=c.name;$('#hp').textContent=`${c.full} sayıların üzerinde ikişer, üçer, dörder, beşer ve onar ${c.verb}. Ona yardım et, sıradaki sayıyı bul!`;
+ $('#chars').innerHTML=CHARS.map(x=>`<button class="ch${x.id===c.id?' on':''}" data-c="${x.id}" aria-pressed="${x.id===c.id}"><svg viewBox="-28 -56 56 60" aria-hidden="true">${frog(0,0,1,x.id)}</svg>${x.name}</button>`).join('')}
+$('#chars').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;store.char=b.dataset.c;save();scene();beep(true);say(C().name)});
+
+/* oyun */
+let G=null,NL=null,raf=0;
+const ro=new ResizeObserver(()=>drawNL());
+function makeSeq(L,len){const s=pick(L.steps),d=pick(L.dirs),max=MAX[s];let off=0;
+ if(L.mix&&Math.random()<.5)off=s===2?1:1+rnd(s-1);
+ const kmax=Math.floor((max-off-(len-1)*s)/s),k=rnd(kmax+1),seq=[];
+ for(let i=0;i<len;i++)seq.push(off+(k+i)*s);if(d<0)seq.reverse();return{s,d,seq}}
+function numOpts(ans,s,k=3){const c=[...new Set([ans+1,ans-1,ans+s,ans-s,ans+2,ans-2,ans+10,ans-10,ans+2*s].filter(x=>x>=0&&x<=110&&x!==ans))];shuffle(c);return shuffle([ans,...c.slice(0,k-1)])}
+function startLevel(i){const L=LEVELS[i];G={li:i,L,plan:L.mix?['A','B','C','A','B','A','C','B','A','B','C','A','B','A','C']:['A','B','A','B','C','A','B','A','B','C'],qi:0,mist:0,last:''};
+ document.documentElement.style.setProperty('--lc',L.c);$('#ptitle').textContent=L.t;show('play');nextQ()}
+function nextQ(){if(G.qi>=G.plan.length)return finish();
+ const t=G.plan[G.qi];let q;for(let k=0;k<8;k++){q=makeSeq(G.L,t==='A'?4:5);if(q.seq.join()!==G.last)break}G.last=q.seq.join();
+ Object.assign(q,{t,tries:0,done:false});G.q=q;
+ $('#dots').innerHTML=G.plan.map((_,i)=>`<i class="${i<G.qi?'d':i===G.qi?'c':''}"></i>`).join('');
+ const fb=$('#fb');fb.textContent='';fb.className='fb';ro.disconnect();cancelAnimationFrame(raf);let o;
+ if(t==='A'){q.ans=q.seq[3];$('#q').textContent=`${C().name} ${WORD[q.s]} ${dirW(q.d)} ${C().verb}. Şimdi hangi sayıya konacak?`;
+  $('#stage').innerHTML='<div class="fig"><svg id="nl" role="img" aria-label="Sayı doğrusunda zıplayan kurbağa"></svg></div>';
+  NL={lo:Math.max(0,Math.min(...q.seq)-q.s),hi:Math.max(...q.seq)+q.s,vis:q.seq.slice(0,3),frog:q.seq[2],anim:null,s:q.s,d:q.d,c:G.L.c};
+  ro.observe($('#nl'));drawNL();o=numOpts(q.ans,q.s);
+ }else if(t==='B'){const bi=G.L.mix?rnd(5):pick([1,2,3,4,4]);q.bi=bi;q.ans=q.seq[bi];
+  $('#q').textContent=G.L.mix?'Yapraktaki eksik sayıyı bul!':`${WORD[q.s].charAt(0).toLocaleUpperCase('tr')+WORD[q.s].slice(1)} ${dirW(q.d)} sayıyoruz. Eksik sayı hangisi?`;
+  $('#stage').innerHTML=`<div class="boxes">${q.seq.map((n,i)=>`${i?'<span class="arrow" aria-hidden="true">›</span>':''}<span class="pad${i===bi?' q':''}">${i===bi?'?':n}</span>`).join('')}</div>`;
+  o=numOpts(q.ans,q.s);
+ }else{const others=[2,3,4,5,10].filter(x=>x!==q.s);q.ans=`${SHORT[q.s]} ${dirW(q.d)}`;
+  $('#q').textContent='Bu sayılar kaçar kaçar gidiyor? İleri mi, geri mi?';
+  $('#stage').innerHTML=`<div class="boxes">${q.seq.map((n,i)=>`${i?'<span class="arrow" aria-hidden="true">›</span>':''}<span class="pad">${n}</span>`).join('')}</div>`;
+  o=shuffle([q.ans,`${SHORT[q.s]} ${dirW(-q.d)}`,`${SHORT[pick(others)]} ${dirW(q.d)}`]);
+ }
+ const op=$('#opts');op.className='opts'+(t==='C'?' txt':'');op.innerHTML=o.map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('');
+}
+function hint(q){if(q.t==='A')return`İpucu: ${C().name} şu an ${q.seq[2]} sayısında. ${q.s} adım ${dirW(q.d)} say!`;
+ if(q.t==='B')return`İpucu: Yan yana iki sayıya bak. Her seferinde ${q.s} ${q.d>0?'artıyor':'azalıyor'}.`;
+ return`İpucu: ${q.seq[0]} ile ${q.seq[1]} arasında kaç adım var? Sayılar büyüyor mu, küçülüyor mu?`}
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled||!G||G.q.done)return;const q=G.q,fb=$('#fb');
+ if(b.dataset.v===String(q.ans)){q.done=true;beep(true);for(const x of $$('.opt'))if(x!==b)x.disabled=true;b.classList.remove('show');b.classList.add('ok');
+  fb.className='fb good';fb.textContent=pick(PRAISE);
+  if(q.t==='C')say(`${WORD[q.s]} ${dirW(q.d)}`);else say(q.ans);
+  if(q.t==='A')hop(q.ans);if(q.t==='B'){const p=$('.pad.q');p.textContent=q.ans;p.className='pad got'}
+  G.qi++;setTimeout(()=>{if(G&&!$('#play').hidden)nextQ()},q.t==='A'?1600:1300);
+ }else{q.tries++;G.mist++;b.classList.add('no');b.disabled=true;beep(false);fb.className='fb hint';
+  if(q.tries>=2){const r=$$('.opt').find(x=>x.dataset.v===String(q.ans));r.classList.add('show');fb.textContent='Sorun değil! Doğru cevap parlayan kutuda, ona dokun.'}
+  else fb.textContent=hint(q)}});
+$('#listen').addEventListener('click',()=>{if(!G)return;const q=G.q;let t;
+ if(q.t==='A')t=q.seq.slice(0,3).join(', ')+', kaç?';else if(q.t==='B')t=q.seq.map((n,i)=>i===q.bi&&!q.done?'kaç':n).join(', ');else t=q.seq.join(', ');
+ if(!say(t)){const fb=$('#fb');fb.className='fb hint';fb.textContent=store.sound?'Bu cihazda Türkçe ses bulunamadı. Sayıları birlikte yüksek sesle okuyun!':'Önce sesi aç.'}});
+
+function drawNL(){const s=document.getElementById('nl');if(!s||!NL)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const pad=30,y=H-62,span=NL.hi-NL.lo,X=v=>pad+(v-NL.lo)/span*(W-2*pad),unit=(W-2*pad)/span,hopW=unit*NL.s,ah=Math.min(78,hopW*.55+18);
+ let h=`<line x1="${pad-16}" y1="${y}" x2="${W-pad+16}" y2="${y}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+ for(let v=Math.ceil(NL.lo);v<=NL.hi;v++){const big=v%5===0;if(!big&&unit<5)continue;h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${y-(big?10:5)}" y2="${y+(big?10:5)}" stroke="#fff" stroke-width="${big?3:1.6}"/>`;
+  if(NL.vis.includes(v))h+=`<text class="tl" x="${X(v)}" y="${y+36}" text-anchor="middle">${v}</text>`;
+  else if(v%10===0&&!NL.vis.some(w=>Math.abs(w-v)*unit<28))h+=`<text class="tm" x="${X(v)}" y="${y+32}" text-anchor="middle">${v}</text>`}
+ const pr=Math.max(8,Math.min(22,hopW*.35));
+ for(const v of NL.vis)h+=`<ellipse cx="${X(v)}" cy="${y}" rx="${pr}" ry="6" fill="#3fb35f" stroke="#2f9a4d" stroke-width="2"/>`;
+ for(let i=1;i<NL.vis.length;i++){const a=X(NL.vis[i-1]),b=X(NL.vis[i]),m=(a+b)/2;
+  h+=`<path d="M${a} ${y-6} Q${m} ${y-6-ah*2} ${b} ${y-6}" fill="none" stroke="${NL.c}" stroke-width="3.5" stroke-dasharray="7 5" stroke-linecap="round"/><text class="arcl" x="${m}" y="${y-ah-14}" text-anchor="middle">${NL.d>0?'+':'−'}${NL.s}</text>`}
+ let fx=X(NL.frog),fy=y-5;
+ if(NL.anim){const p=Math.min(1,(performance.now()-NL.anim.t0)/NL.anim.dur);fx=X(NL.anim.from+(NL.anim.to-NL.anim.from)*p);fy=y-5-ah*1.3*4*p*(1-p)}
+ h+=frog(fx,fy,Math.max(.7,Math.min(1.1,hopW/50)));s.innerHTML=h}
+function hop(to){NL.anim={from:NL.frog,to,t0:performance.now(),dur:reduce?1:650};
+ const tick=()=>{if(!NL||!NL.anim)return;if(performance.now()-NL.anim.t0<NL.anim.dur){drawNL();raf=requestAnimationFrame(tick)}else{NL.frog=to;NL.vis.push(to);NL.anim=null;drawNL()}};tick()}
+
+function finish(){const n=G.mist<=1?3:G.mist<=4?2:1,i=G.li;store.stars[i]=Math.max(store.stars[i]||0,n);save();
+ const last=i===LEVELS.length-1;
+ $('#done').innerHTML=`<svg viewBox="-60 -114 120 120" width="150" height="150" aria-hidden="true">${frog(0,0,2)}</svg>
+ <h1>${last?'Sen bir ritmik sayma ustasısın!':'Seviye tamam!'}</h1>
+ <div class="bigstars">${stars(n)}</div>
+ <p>${G.mist===0?'Hiç hata yapmadın, muhteşem!':G.mist+' kez yanlış denedin ama pes etmedin. Aferin!'}</p>
+ <div class="row">${last?'':`<button class="big main" data-next>Sonraki seviye</button>`}<button class="big" data-again>Tekrar oyna</button><button class="big" data-home>Seviyeler</button></div>`;
+ show('done');beep(true);say(last?'Tebrikler, sen bir ustasın!':'Seviye tamam, aferin!');confetti()}
+$('#done').addEventListener('click',e=>{if(e.target.closest('[data-next]'))startLevel(G.li+1);else if(e.target.closest('[data-again]'))startLevel(G.li)});
+
+/* yüzlük tablo */
+const EX={s:2,d:1,next:2,timer:0};
+function renderEx(){clearInterval(EX.timer);const max=MAX[EX.s];EX.next=EX.d>0?EX.s:max;
+ document.documentElement.style.setProperty('--lc',COL[EX.s]);
+ $('#steps').innerHTML=[2,3,4,5,10].map(s=>`<button class="chip${s===EX.s?' on':''}" data-s="${s}">${SHORT[s]}</button>`).join('');
+ $('#dirs').innerHTML=[1,-1].map(d=>`<button class="chip${d===EX.d?' on':''}" data-d="${d}">${d>0?'İleri say':'Geri say'}</button>`).join('');
+ $('#grid').innerHTML=Array.from({length:100},(_,i)=>{const n=i+1;return`<button class="cell${n>max?' dim':''}" data-n="${n}"${n>max?' tabindex="-1" aria-disabled="true"':''}>${n}</button>`}).join('');
+ $('#exq').textContent=`${WORD[EX.s].charAt(0).toLocaleUpperCase('tr')+WORD[EX.s].slice(1)} ${dirW(EX.d)} sayalım! İlk sayı ${EX.next}. Ona dokun, sonra sıradakine.`;
+ $('#exnote').innerHTML=NOTES[EX.s]}
+function exMark(n){const c=$(`.cell[data-n="${n}"]`);if(!c)return;c.classList.remove('no');c.classList.add('on');say(n);EX.next+=EX.d*EX.s;
+ if(EX.next>MAX[EX.s]||EX.next<EX.s){clearInterval(EX.timer);beep(true);$('#exq').textContent='Bravo! Hepsini buldun. Boyalı sayılara bak: nasıl bir örüntü görüyorsun?';confetti()}
+ else $('#exq').textContent='Güzel! Sıradaki sayı hangisi?'}
+$('#goEx').addEventListener('click',()=>{renderEx();show('explore')});
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){EX.s=+b.dataset.s;renderEx()}});
+$('#dirs').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){EX.d=+b.dataset.d;renderEx()}});
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c||c.classList.contains('dim')||c.classList.contains('on'))return;const n=+c.dataset.n;
+ if(n===EX.next){clearInterval(EX.timer);exMark(n)}else{c.classList.remove('no');void c.offsetWidth;c.classList.add('no');beep(false);setTimeout(()=>c.classList.remove('no'),600)}});
+$('#exShow').addEventListener('click',()=>{renderEx();EX.timer=setInterval(()=>exMark(EX.next),reduce?400:850)});
+$('#exReset').addEventListener('click',renderEx);
+
+/* süreli yarış */
+const RACE={key:'2',time:60,score:0,wrong:0,end:0,timer:0,cd:0,q:null,on:false,last:''};
+const RKEYS=[['2',"2'şer"],['3',"3'er"],['4',"4'er"],['5',"5'er"],['10',"10'ar"],['mix','Karışık']];
+store.best=store.best||{};
+const cap=w=>w.charAt(0).toLocaleUpperCase('tr')+w.slice(1);
+function raceStop(){clearInterval(RACE.timer);clearInterval(RACE.cd);RACE.on=false;$('#rcount').hidden=true}
+function renderRace(){raceStop();$('#rsetup').hidden=false;$('#rgame').hidden=true;$('#rend').hidden=true;$('#rscore').textContent='';
+ document.documentElement.style.setProperty('--lc','#ff8a3d');
+ $('#rsteps').innerHTML=RKEYS.map(([k,l])=>`<button class="chip${k===RACE.key?' on':''}" data-k="${k}">${l}</button>`).join('');
+ $('#rtimes').innerHTML=[30,60,90].map(t=>`<button class="chip${t===RACE.time?' on':''}" data-t="${t}">${t} saniye</button>`).join('');
+ const b=store.best[RACE.key+'-'+RACE.time];
+ $('#rbest').innerHTML=b?`Bu yarıştaki rekorun: <b>${b} doğru</b>. Bakalım geçebilecek misin?`:'Süre bitmeden olabildiğince çok eksik sayıyı bul! Yanlış yaparsan süre akmaya devam eder, acele etme ama dikkatli ol.'}
+function raceStart(){$('#rsetup').hidden=true;$('#rend').hidden=true;RACE.score=0;RACE.wrong=0;$('#rscore').textContent='';
+ let n=3;const c=$('#rcount');c.hidden=false;c.textContent=n;beep(false);
+ RACE.cd=setInterval(()=>{n--;if(n>0){c.textContent=n;beep(false)}else{clearInterval(RACE.cd);c.hidden=true;beep(true);
+  $('#rgame').hidden=false;RACE.on=true;RACE.end=performance.now()+RACE.time*1000;$('#rscore').textContent='0';raceQ();raceTick();RACE.timer=setInterval(raceTick,100)}},800)}
+function raceTick(){const left=Math.max(0,RACE.end-performance.now()),bar=$('#rbar');bar.style.width=(left/(RACE.time*1000)*100)+'%';bar.classList.toggle('low',left<10000);
+ $('#rtime').textContent=Math.ceil(left/1000)+' saniye';if(left<=0)raceEnd()}
+function raceQ(){const L=RACE.key==='mix'?{steps:[2,3,4,5,10],dirs:[1,-1],mix:true}:{steps:[+RACE.key],dirs:[1,-1]};
+ let q;for(let k=0;k<8;k++){q=makeSeq(L,4);if(q.seq.join()!==RACE.last)break}RACE.last=q.seq.join();
+ q.bi=pick([0,1,2,3,3,3]);q.ans=q.seq[q.bi];q.done=false;RACE.q=q;
+ $('#rq').textContent=RACE.key==='mix'?'Eksik sayı hangisi?':`${cap(WORD[q.s])} sayıyoruz. Eksik sayı hangisi?`;
+ $('#rstage').innerHTML=`<div class="boxes">${q.seq.map((n,i)=>`${i?'<span class="arrow" aria-hidden="true">›</span>':''}<span class="pad${i===q.bi?' q':''}">${i===q.bi?'?':n}</span>`).join('')}</div>`;
+ $('#ropts').innerHTML=numOpts(q.ans,q.s,4).map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('')}
+$('#ropts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled||!RACE.on||RACE.q.done)return;
+ if(+b.dataset.v===RACE.q.ans){RACE.q.done=true;RACE.score++;$('#rscore').textContent=RACE.score;beep(true);b.classList.add('ok');
+  const p=$('#rstage .pad.q');p.textContent=RACE.q.ans;p.className='pad got';setTimeout(()=>{if(RACE.on)raceQ()},350)}
+ else{RACE.wrong++;b.classList.add('no');b.disabled=true;beep(false)}});
+function raceEnd(){raceStop();$('#rgame').hidden=true;const k=RACE.key+'-'+RACE.time,prev=store.best[k]||0,rec=RACE.score>prev;
+ if(rec){store.best[k]=RACE.score;save()}const lbl=RKEYS.find(r=>r[0]===RACE.key)[1];
+ $('#rend').innerHTML=`<svg viewBox="-60 -114 120 120" width="130" height="130" aria-hidden="true">${frog(0,0,2)}</svg>
+ <h1>Süre bitti!</h1><div class="bignum">${RACE.score}</div><p style="font-size:20px">doğru cevap (${lbl}, ${RACE.time} saniye)</p>
+ <p style="font-size:20px;font-weight:800;color:var(--ok)">${rec&&RACE.score>0?(prev?`Yeni rekor! Eski rekorun ${prev} idi.`:'İlk rekorun bu!'):prev?`Rekorun ${prev}. Bir dahaki sefere geçebilirsin!`:'Tekrar dene, daha çok bileceksin!'}</p>
+ <div class="row"><button class="big main" data-ragain>Tekrar yarış</button><button class="big" data-rset>Ayarları değiştir</button><button class="big" data-home>Seviyeler</button></div>`;
+ $('#rend').hidden=false;if(rec&&RACE.score>0)confetti();say(RACE.score+' doğru!')}
+$('#goRace').addEventListener('click',()=>{renderRace();show('race')});
+$('#rsteps').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){RACE.key=b.dataset.k;renderRace()}});
+$('#rtimes').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){RACE.time=+b.dataset.t;renderRace()}});
+$('#rstart').addEventListener('click',raceStart);
+$('#rend').addEventListener('click',e=>{if(e.target.closest('[data-ragain]'))raceStart();else if(e.target.closest('[data-rset]'))renderRace()});
+
+paintSnd();scene();renderHome();
+}
+</script>
+</body>
+</html>
