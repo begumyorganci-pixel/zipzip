@@ -115,6 +115,43 @@ summary{cursor:pointer;font-weight:800;min-height:28px}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @keyframes pulse{50%{transform:scale(1.05)}}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}}
+
+/* dünyalar */
+.worlds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.wd{padding:8px 8px 10px;border:0;border-radius:22px;background:var(--card);box-shadow:0 4px 0 var(--line);font-size:19px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.wd svg{width:100%;height:auto;border-radius:16px;display:block}
+.wd.on{outline:4px solid var(--sun);outline-offset:-4px}
+.wd:hover{transform:translateY(-3px)}.wd{transition:transform .15s}
+/* uzay */
+:root[data-world=space]{color-scheme:dark;--bg:#0b0b26;--ink:#eef0ff;--soft:#a9aee0;--card:#1a1a48;--line:#05051a;--pond:#6c4cff;--sun:#ffcf3d;
+--water:radial-gradient(1.6px 1.6px at 30px 40px,#fff 50%,transparent 60%) 0 0/140px 120px,radial-gradient(1px 1px at 95px 90px,#fff 50%,transparent 60%) 0 0/140px 120px,radial-gradient(1.2px 1.2px at 115px 18px,#cfd8ff 50%,transparent 60%) 0 0/140px 120px,radial-gradient(1px 1px at 60px 100px,#ffe9b0 50%,transparent 60%) 0 0/140px 120px,radial-gradient(120% 90% at 85% 0%,#5b2a9e,transparent 60%),radial-gradient(100% 80% at 0% 100%,#173a8a,transparent 60%),#0e0e33}
+[data-world=space] body{background:radial-gradient(1.5px 1.5px at 20px 30px,#fff 50%,transparent 60%) 0 0/230px 210px,radial-gradient(1px 1px at 150px 80px,#cfd8ff 50%,transparent 60%) 0 0/230px 210px,radial-gradient(1px 1px at 90px 170px,#fff 50%,transparent 60%) 0 0/230px 210px,radial-gradient(1.2px 1.2px at 200px 140px,#ffe9b0 50%,transparent 60%) 0 0/230px 210px,radial-gradient(90% 60% at 100% 0%,#2a1460,transparent 70%),#0b0b26;background-attachment:fixed}
+[data-world=space] h1{background:linear-gradient(90deg,#8fd3ff,#c79bff 50%,#ff9ad5);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-world=space] :is(.lv,.ch,.opt,.pill,.chip,.big,.wd,.cell){box-shadow:0 5px 0 #05051a,0 0 0 1px rgba(160,170,255,.2)}
+[data-world=space] .explore-card:not(.race-card){box-shadow:0 5px 0 #3d26a8,0 0 24px rgba(108,76,255,.45)}
+[data-world=space] .pad:not(.q):not(.got){background:radial-gradient(circle at 32% 28%,#ffe3a3,#ff8a5b 45%,#9c2a5e);box-shadow:0 0 22px rgba(255,138,91,.45)}
+[data-world=space] .pad:nth-child(4n+3):not(.q):not(.got){background:radial-gradient(circle at 32% 28%,#d8f3ff,#5aa8ff 45%,#26307e);box-shadow:0 0 22px rgba(90,168,255,.45)}
+/* piksel */
+:root[data-world=pixel]{color-scheme:light;--bg:#cfe9ff;--ink:#232323;--soft:#555;--card:#f3efe4;--line:#8a8170;--pond:#3b6fc9;--sun:#ff9d2e;
+--water:linear-gradient(#6fbcff 0 78%,#9a9a9a 78% 81%,#808080 81%)}
+[data-world=pixel] :is(.pill,.lv,.ch,.opt,.chip,.cell,.big,.explore-card,details,.note,.fig,.boxes,.scene,.timer,.timer i,.wd,.wd svg,.badge,.pad,.dots i){border-radius:3px}
+[data-world=pixel] :is(.pill,.lv,.ch,.opt,.chip,.big,.wd,.cell){box-shadow:inset -4px -4px 0 rgba(0,0,0,.16),inset 4px 4px 0 rgba(255,255,255,.65),0 4px 0 var(--line)}
+[data-world=pixel] :is(h1,h2,.ptitle,.brand){text-shadow:3px 3px 0 rgba(0,0,0,.16);letter-spacing:.5px}
+[data-world=pixel] .explore-card:not(.race-card){box-shadow:inset -5px -5px 0 rgba(0,0,0,.2),inset 5px 5px 0 rgba(255,255,255,.25),0 5px 0 #24467f}
+[data-world=pixel] .pad:not(.q):not(.got){box-shadow:inset -7px -7px 0 rgba(0,0,0,.25),inset 7px 7px 0 rgba(255,255,255,.35);background:#3fbfc4}
+[data-world=pixel] .pad:nth-child(8n+3):not(.q):not(.got){background:#e0a92a}
+[data-world=pixel] .pad:nth-child(8n+5):not(.q):not(.got){background:#9b5ae6}
+[data-world=pixel] .pad:nth-child(8n+7):not(.q):not(.got){background:#d94a4a}
+[data-world=pixel] .pad.got{box-shadow:inset -7px -7px 0 rgba(0,0,0,.25),inset 7px 7px 0 rgba(255,255,255,.35)}
+/* yarış */
+:root[data-world=race]{color-scheme:light;--bg:#fff5e3;--ink:#1d1d24;--soft:#5d5d66;--card:#fff;--line:#e5cfa6;--pond:#d81f2a;--sun:#ffae00;
+--water:linear-gradient(#58b84a 0 11%,#fff 11% 13%,#3a3d44 13% 85%,#fff 85% 87%,#58b84a 87%)}
+[data-world=race] body{background:repeating-conic-gradient(#1d1d24 0 25%,#fff 0 50%) 0 0/20px 20px repeat-x,#fff5e3}
+[data-world=race] .wrap{padding-top:40px}
+[data-world=race] :is(h1,h2,.ptitle,.brand){font-style:italic}
+[data-world=race] .explore-card:not(.race-card){box-shadow:0 5px 0 #8f141b}
+[data-world=race] .pad:not(.q):not(.got){background:radial-gradient(circle,#4a4e57 0 50%,#c9ccd2 51% 57%,#18181c 58%);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+[data-world=pixel] .tl,[data-world=race] .tl,[data-world=race] .tm,[data-world=race] .arcl{fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.5);stroke-width:4px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.scene{order:-1}}
 @media(max-width:480px){.opts.four{grid-template-columns:repeat(2,minmax(0,1fr))}.arrow{display:none}.opts{gap:8px}.fig{height:210px}}
@@ -135,6 +172,8 @@ summary{cursor:pointer;font-weight:800;min-height:28px}
       </div>
       <svg class="scene" id="scene" viewBox="0 0 480 250" role="img" aria-label="Kahraman sayılar arasında ikişer zıplıyor"></svg>
     </div>
+    <h2>Dünyanı seç</h2>
+    <div class="worlds" id="worlds"></div>
     <h2>Kahramanını seç</h2>
     <div class="chars" id="chars"></div>
     <h2>Seviyeler</h2>
@@ -238,7 +277,7 @@ const NOTES={
  5:'<b>Beşer</b> sayınca birler basamağı hep 5 ya da 0 olur. Tabloda iki düz sütun çıkar.',
  10:'<b>Onar</b> sayınca birler basamağı hep 0 kalır, onlar basamağı birer birer artar. Tablonun en sağ sütunu!'
 };
-let store={stars:[],all:false,sound:true};
+let store={stars:[],all:false,sound:true,world:'pond'};
 try{Object.assign(store,JSON.parse(localStorage.getItem('zipzip-ritmik')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('zipzip-ritmik',JSON.stringify(store))}catch(e){}};
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -284,6 +323,37 @@ cat:()=>SH+`<path d="M12 -8 Q26 -12 22 -28" stroke="#4a4a5c" stroke-width="5" fi
 <path d="M-11 -34 L-10 -46 L-3 -38Z M11 -34 L10 -46 L3 -38Z" fill="#4a4a5c"/><circle cx="0" cy="-28" r="12" fill="#4a4a5c"/><rect x="-12" y="-35" width="24" height="5" fill="#e0475b"/><path d="M11 -34 l9 -2 l-3 6z" fill="#e0475b"/>
 <ellipse cx="-4.5" cy="-26" rx="3.4" ry="3.8" fill="#ffd23f"/><ellipse cx="4.5" cy="-26" rx="3.4" ry="3.8" fill="#ffd23f"/><ellipse cx="-4.5" cy="-26" rx="1.3" ry="2.8" fill="#14304d"/><ellipse cx="4.5" cy="-26" rx="1.3" ry="2.8" fill="#14304d"/>
 <path d="M-1.6 -21 h3.2 l-1.6 1.8z" fill="#ff9fb0"/><path d="M-6 -19 h-8 M6 -19 h8" stroke="#c9c9d6" stroke-width="1"/>`,
+alien:()=>`<path d="M-11 0 L11 0 L6 -12 L-6 -12Z" fill="#9dffb0" opacity=".25"/>
+<ellipse cx="0" cy="-27" rx="8.5" ry="10" fill="#4fd17a"/><path d="M-6 -36 L-10 -46 M6 -36 L10 -46" stroke="#3aa65e" stroke-width="2.2"/><circle cx="-10" cy="-47" r="2.4" fill="#ff3d6e"/><circle cx="10" cy="-47" r="2.4" fill="#ff3d6e"/>
+<path d="M-8 -30 Q-4 -33 -1 -29 Q-4 -26 -8 -30Z M8 -30 Q4 -33 1 -29 Q4 -26 8 -30Z" fill="#101028"/><path d="M-3 -22 L3 -22" stroke="#1d6b3a" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M-14 -20 A14 15 0 0 1 14 -20Z" fill="#bfefff" opacity=".35" stroke="#e8fbff" stroke-width="1"/>
+<ellipse cx="0" cy="-15" rx="27" ry="8" fill="#5d6a8a"/><ellipse cx="0" cy="-18" rx="27" ry="5" fill="#aab6d3"/><path d="M-27 -16 L27 -16" stroke="#3c4663" stroke-width="1.5"/>
+<circle cx="-17" cy="-13" r="2.2" fill="#46e0ff"/><circle cx="-6" cy="-11" r="2.2" fill="#ffd23f"/><circle cx="6" cy="-11" r="2.2" fill="#46e0ff"/><circle cx="17" cy="-13" r="2.2" fill="#ffd23f"/>`,
+car:()=>`<ellipse cx="0" cy="1" rx="26" ry="3.5" fill="rgba(0,0,0,.22)"/><g transform="scale(.86)">
+<path d="M-31 -14 L-36 -16 M-31 -10 L-39 -10" stroke="#ffb000" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+<rect x="-32" y="-30" width="11" height="3.5" rx="1" fill="#111"/><rect x="-28" y="-27" width="3" height="8" fill="#111"/>
+<path d="M-29 -8 L-29 -17 Q-27 -21 -18 -22 L-6 -23 L2 -31 Q6 -33 13 -31 L19 -24 L29 -21 Q33 -19 32 -14 L31 -8 Z" fill="#d81f2a"/>
+<path d="M-26 -12 Q-14 -20 -2 -14 Q4 -18 10 -14 L-26 -10Z" fill="#ffae00"/><path d="M-26 -11 Q-16 -16 -6 -12" stroke="#ff6a00" stroke-width="2" fill="none"/>
+<path d="M4 -29 L13 -29 L17 -23.5 L1 -23.5Z" fill="#1b2a44"/><path d="M6 -28 L10 -28 L8 -25Z" fill="#7fd6ff" opacity=".7"/>
+<circle cx="8" cy="-26.5" r="3.4" fill="#f4f4f4"/><rect x="7" y="-27.5" width="4.5" height="2" fill="#1b2a44"/>
+<circle cx="-11" cy="-17" r="4.6" fill="#fff"/><text x="-11" y="-14.4" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="7.5" fill="#111">7</text>
+<circle cx="-17" cy="-7" r="7.5" fill="#111"/><circle cx="-17" cy="-7" r="3.2" fill="#c9ccd2"/><circle cx="20" cy="-7" r="7.5" fill="#111"/><circle cx="20" cy="-7" r="3.2" fill="#c9ccd2"/></g>`,
+block:()=>`<ellipse cx="0" cy="1" rx="17" ry="3.5" fill="rgba(0,0,0,.2)"/><g shape-rendering="crispEdges">
+<rect x="-9" y="-12" width="7" height="12" fill="#2b3550"/><rect x="2" y="-12" width="7" height="12" fill="#2b3550"/><rect x="-10" y="-3" width="8" height="3" fill="#15192a"/><rect x="2" y="-3" width="8" height="3" fill="#15192a"/>
+<rect x="-12" y="-31" width="24" height="19" fill="#2f63c9"/><rect x="-12" y="-31" width="24" height="3" fill="#5b8ef0"/><rect x="-12" y="-17" width="24" height="3" fill="#6b4a2a"/><rect x="-4" y="-27" width="8" height="8" fill="#c9d3e0"/><rect x="-2" y="-25" width="4" height="4" fill="#ffc83d"/>
+<rect x="-17" y="-31" width="5" height="15" fill="#8d98ab"/><rect x="12" y="-31" width="5" height="15" fill="#8d98ab"/><rect x="-17" y="-16" width="5" height="4" fill="#5b6475"/><rect x="12" y="-16" width="5" height="4" fill="#5b6475"/>
+<rect x="17" y="-38" width="3" height="22" fill="#d7e3f0"/><rect x="17" y="-38" width="1" height="22" fill="#fff"/><rect x="14" y="-17" width="9" height="3" fill="#6b4a2a"/>
+<rect x="-11" y="-53" width="22" height="22" fill="#a9b6c8"/><rect x="-11" y="-53" width="22" height="3" fill="#dfe7f1"/><rect x="-11" y="-34" width="22" height="3" fill="#7d899b"/>
+<rect x="-8" y="-45" width="16" height="5" fill="#0f1422"/><rect x="-6" y="-44" width="4" height="2" fill="#ff3d3d"/><rect x="2" y="-44" width="4" height="2" fill="#ff3d3d"/><rect x="-1" y="-40" width="2" height="6" fill="#7d899b"/>
+<rect x="-2" y="-56" width="4" height="4" fill="#d81f2a"/></g>`,
+rex:()=>SH+`<path d="M-14 -16 Q-26 -14 -30 -4 Q-22 -10 -12 -9Z" fill="#3e8f3a"/>
+<rect x="-9" y="-11" width="6" height="11" rx="2" fill="#2f7a2c"/><rect x="4" y="-11" width="6" height="11" rx="2" fill="#2f7a2c"/><path d="M-10 0 h8 M3 0 h8" stroke="#1d4d1b" stroke-width="2"/>
+<ellipse cx="0" cy="-19" rx="14" ry="12" fill="#4caf45"/><path d="M-6 -12 Q0 -8 8 -12 L6 -24 Q0 -20 -6 -22Z" fill="#c9e6a0"/>
+<path d="M-12 -28 L-14 -33 L-9 -30 L-10 -36 L-5 -32 L-4 -38 L0 -33" fill="#2f7a2c"/>
+<path d="M-2 -30 Q-2 -46 12 -46 Q26 -46 26 -36 L26 -31 Q20 -29 12 -30 Q8 -26 0 -26Z" fill="#4caf45"/>
+<path d="M12 -31 L26 -31 L26 -29 Q18 -27 12 -29Z" fill="#c9e6a0"/><path d="M14 -31 l2 2 l2 -2 l2 2 l2 -2 l2 2" stroke="#fff" stroke-width="1.3" fill="none"/>
+<path d="M8 -42 L16 -40" stroke="#1d4d1b" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="-38" r="2.4" fill="#ffd23f"/><circle cx="12.6" cy="-38" r="1.1" fill="#111"/>
+<circle cx="22" cy="-41" r="1" fill="#1d4d1b"/><path d="M6 -18 Q10 -16 11 -12 M8 -20 Q13 -19 14 -15" stroke="#2f7a2c" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
 dolphin:()=>SH+`<path d="M-22 -4 Q-14 -34 12 -28 Q22 -26 26 -19 Q18 -19 13 -15 Q2 -8 -10 -8 L-20 2 L-24 -6Z" fill="#4f9fe0"/><path d="M-12 -10 Q2 -10 12 -16 Q4 -20 -8 -18Z" fill="#cbe7ff"/>
 <path d="M-3 -31 L3 -42 L8 -29Z" fill="#3b86c6"/><circle cx="13" cy="-24" r="2.2" fill="#14304d"/><path d="M18 -19 Q21 -17 24 -19" stroke="#14304d" stroke-width="1.5" fill="none"/>`
 };
@@ -295,8 +365,13 @@ const CHARS=[
  {id:'astro',name:'Yıldız',full:'Astronot Yıldız',verb:'uçuyor'},
  {id:'robot',name:'Bip',full:'Robot Bip',verb:'zıplıyor'},
  {id:'bee',name:'Bızbız',full:'Arı Bızbız',verb:'uçuyor'},
- {id:'dolphin',name:'Dalgacık',full:'Yunus Dalgacık',verb:'zıplıyor'}];
-const C=()=>CHARS.find(c=>c.id===store.char)||CHARS[0];
+ {id:'dolphin',name:'Dalgacık',full:'Yunus Dalgacık',verb:'zıplıyor'},
+ {id:'alien',name:'Zork',full:'Uzaylı pilot Zork',verb:'uçuyor'},
+ {id:'car',name:'Fırtına',full:'Yarış arabası Fırtına',verb:'zıplıyor'},
+ {id:'block',name:'Kübik',full:'Piksel şövalye Kübik',verb:'zıplıyor'},
+ {id:'rex',name:'Rex',full:'T-Rex Rex',verb:'zıplıyor'}];
+CHARS.unshift(...CHARS.splice(8,4));
+const C=()=>CHARS.find(c=>c.id===store.char)||CHARS.find(c=>c.id===curW().hero);
 function frog(x,y,k,id){return `<g transform="translate(${x} ${y}) scale(${k})">${DRAW[id||C().id]()}</g>`}
 const starSVG=f=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${f?'#ffc83d':'none'}" stroke="${f?'#e0a100':'currentColor'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 const stars=n=>[0,1,2].map(i=>starSVG(i<n)).join('');
@@ -331,16 +406,65 @@ $('#levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&
 $('#unlock').addEventListener('click',()=>{store.all=!store.all;save();renderHome()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){clearInterval(EX.timer);raceStop();renderHome();show('home')}});
 
-function scene(){const pads=[[50,200,0],[140,170,2],[230,190,4],[320,160,6],[410,185,8]];let h=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcff"/><stop offset="1" stop-color="#2d7ff9"/></linearGradient></defs>
- <rect width="480" height="250" fill="url(#sky)"/><circle cx="420" cy="48" r="26" fill="#ffc83d"/><circle cx="420" cy="48" r="36" fill="#ffc83d" opacity=".25"/>
- <path d="M0 130 Q120 110 240 128 T480 120 V250 H0Z" fill="#1f63d1" opacity=".55"/>
- <path d="M0 236 Q40 200 60 236 M455 236 Q470 196 480 236" stroke="#3fb35f" stroke-width="6" fill="none"/>`;
- for(let i=1;i<pads.length;i++){const[a,b]=[pads[i-1],pads[i]];const m=(a[0]+b[0])/2,top=Math.min(a[1],b[1])-70;
-  h+=`<path d="M${a[0]} ${a[1]-6} Q${m} ${top} ${b[0]} ${b[1]-6}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/><text x="${m}" y="${top+26}" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-weight="800" font-size="20">+2</text>`}
- for(const[x,y,n] of pads)h+=`<ellipse cx="${x}" cy="${y}" rx="36" ry="12" fill="#3fb35f"/><path d="M${x} ${y} L${x+30} ${y-6} L${x+28} ${y+3}Z" fill="#1f63d1" opacity=".7"/><ellipse cx="${x}" cy="${y-3}" rx="34" ry="9" fill="#5fcf7c"/><text x="${x}" y="${y+40}" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-weight="800" font-size="28">${n}</text>`;
- h+=frog(230,184,1.5);$('#scene').innerHTML=h;$('#logo').innerHTML=frog(0,2,1);const c=C();
+const PADS=[[50,200,0],[140,170,2],[230,190,4],[320,160,6],[410,185,8]];
+const GEM=['#3fbfc4','#e0a92a','#9b5ae6','#d94a4a','#4fbf5a'],PLAN=['#ff8a5b','#5aa8ff','#c79bff','#ffd25e','#4fe0a8'];
+let seed=7;const sr=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const TXT=(x,y,z,t)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-weight="800" font-size="${z}" paint-order="stroke" stroke="rgba(0,0,0,.35)" stroke-width="4" stroke-linejoin="round">${t}</text>`;
+function arcs(top,col){let h='';for(let i=1;i<PADS.length;i++){const a=PADS[i-1],b=PADS[i],m=(a[0]+b[0])/2,t=Math.min(a[1],b[1])-top-64;
+ h+=`<path d="M${a[0]} ${a[1]-top} Q${m} ${t} ${b[0]} ${b[1]-top}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>`+TXT(m,t+26,20,'+2')}return h}
+const blk=(x,y,z,c)=>`<rect x="${x}" y="${y}" width="${z}" height="${z}" fill="${c}"/><rect x="${x}" y="${y}" width="${z}" height="${z/7}" fill="#fff" opacity=".3"/><rect x="${x}" y="${y}" width="${z/7}" height="${z}" fill="#fff" opacity=".18"/><rect x="${x}" y="${y+z-z/7}" width="${z}" height="${z/7}" fill="#000" opacity=".22"/><rect x="${x+z-z/7}" y="${y}" width="${z/7}" height="${z}" fill="#000" opacity=".12"/>`;
+const WORLDS=[
+{id:'pond',name:'Gölet',hero:'frog',meta:'#e6f4ff',hy:184,draw:p=>`<defs><linearGradient id="${p}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcff"/><stop offset="1" stop-color="#2d7ff9"/></linearGradient></defs>
+ <rect width="480" height="250" fill="url(#${p}sky)"/><circle cx="420" cy="48" r="26" fill="#ffc83d"/><circle cx="420" cy="48" r="36" fill="#ffc83d" opacity=".25"/>
+ <path d="M0 130 Q120 110 240 128 T480 120 V250 H0Z" fill="#1f63d1" opacity=".55"/><path d="M0 236 Q40 200 60 236 M455 236 Q470 196 480 236" stroke="#3fb35f" stroke-width="6" fill="none"/>`
+ +arcs(6,'#fff')+PADS.map(([x,y,n])=>`<ellipse cx="${x}" cy="${y}" rx="36" ry="12" fill="#3fb35f"/><path d="M${x} ${y} L${x+30} ${y-6} L${x+28} ${y+3}Z" fill="#1f63d1" opacity=".7"/><ellipse cx="${x}" cy="${y-3}" rx="34" ry="9" fill="#5fcf7c"/>`+TXT(x,y+40,28,n)).join('')},
+{id:'space',name:'Uzay',hero:'alien',meta:'#0b0b26',hy:158,draw:p=>{seed=11;let st='';for(let i=0;i<90;i++){const x=sr()*480,y=sr()*250,r=sr()*1.3+.4;st+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(.35+sr()*.65).toFixed(2)}"/>`}
+ const sp=(x,y,z)=>`<path d="M${x} ${y-z} L${x+z*.22} ${y-z*.22} L${x+z} ${y} L${x+z*.22} ${y+z*.22} L${x} ${y+z} L${x-z*.22} ${y+z*.22} L${x-z} ${y} L${x-z*.22} ${y-z*.22}Z" fill="#fff"/>`;
+ return `<defs><linearGradient id="${p}bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c0f52"/><stop offset="1" stop-color="#070720"/></linearGradient>
+ <radialGradient id="${p}n1"><stop offset="0" stop-color="#b04bd6" stop-opacity=".75"/><stop offset="1" stop-color="#b04bd6" stop-opacity="0"/></radialGradient>
+ <radialGradient id="${p}n2"><stop offset="0" stop-color="#2f7bff" stop-opacity=".6"/><stop offset="1" stop-color="#2f7bff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="${p}pl" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe3a3"/><stop offset=".5" stop-color="#ff8a5b"/><stop offset="1" stop-color="#9c2a5e"/></radialGradient>
+ <radialGradient id="${p}sh" cx=".35" cy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+ <linearGradient id="${p}ss" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+ <rect width="480" height="250" fill="url(#${p}bg)"/><ellipse cx="120" cy="70" rx="190" ry="95" fill="url(#${p}n1)"/><ellipse cx="380" cy="215" rx="200" ry="90" fill="url(#${p}n2)"/>${st}${sp(70,150,7)}${sp(300,44,6)}${sp(455,135,5)}${sp(180,100,4)}
+ <path d="M200 30 L292 8" stroke="url(#${p}ss)" stroke-width="3" stroke-linecap="round"/>
+ <ellipse cx="408" cy="60" rx="56" ry="12" fill="none" stroke="#ffd98a" stroke-width="5" opacity=".45" transform="rotate(-16 408 60)"/>
+ <circle cx="408" cy="60" r="32" fill="url(#${p}pl)"/><path d="M382 48 Q408 40 434 50 M378 64 Q408 58 438 66" stroke="#ffd0a0" stroke-width="3" fill="none" opacity=".45"/>
+ <path d="M354.2 75.4 A56 12 -16 0 0 461.8 44.6" fill="none" stroke="#ffe4a8" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="58" cy="50" r="16" fill="#d9dcef"/><circle cx="52" cy="46" r="3.5" fill="#b4b8d6"/><circle cx="63" cy="56" r="2.5" fill="#b4b8d6"/><circle cx="62" cy="43" r="2" fill="#b4b8d6"/>`
+ +arcs(32,'#9fe8ff')+PADS.map(([x,y,n],i)=>`<circle cx="${x}" cy="${y-14}" r="18" fill="${PLAN[i]}"/><circle cx="${x}" cy="${y-14}" r="18" fill="url(#${p}sh)"/><circle cx="${x+6}" cy="${y-8}" r="3" fill="#000" opacity=".15"/><circle cx="${x-7}" cy="${y-6}" r="2" fill="#000" opacity=".12"/>`+TXT(x,y+28,26,n)).join('')}},
+{id:'pixel',name:'Piksel Dünya',hero:'block',meta:'#cfe9ff',hy:156,draw:p=>{const cl=(x,y)=>`<rect x="${x}" y="${y}" width="64" height="16" fill="#fff"/><rect x="${x+16}" y="${y-12}" width="32" height="12" fill="#fff"/><rect x="${x}" y="${y+12}" width="64" height="4" fill="#dbeeff"/>`;
+ let g='';for(let x=0;x<480;x+=24)g+=blk(x,226,24,(x/24)%5===2?'#3fbfc4':(x/24)%2?'#808080':'#8f8f8f');
+ return `<g shape-rendering="crispEdges"><rect width="480" height="250" fill="#6fbcff"/><rect y="120" width="480" height="130" fill="#93cfff"/>
+ <rect x="392" y="22" width="44" height="44" fill="#ffd23f"/><rect x="400" y="30" width="28" height="28" fill="#ffe680"/>${cl(40,52)}${cl(230,34)}${cl(150,92)}
+ <rect x="0" y="186" width="96" height="40" fill="#7aa3d9"/><rect x="16" y="166" width="56" height="20" fill="#7aa3d9"/><rect x="32" y="150" width="24" height="16" fill="#7aa3d9"/>
+ <rect x="290" y="176" width="150" height="50" fill="#7aa3d9"/><rect x="320" y="156" width="80" height="20" fill="#7aa3d9"/><rect x="344" y="140" width="32" height="16" fill="#7aa3d9"/><rect x="344" y="140" width="32" height="6" fill="#fff"/>${g}</g>`
+ +arcs(34,'#fff')+`<g shape-rendering="crispEdges">`+PADS.map(([x,y,n],i)=>blk(x-17,y-34,34,GEM[i])+`<rect x="${x-9}" y="${y-26}" width="5" height="5" fill="#fff" opacity=".7"/>`).join('')+`</g>`+PADS.map(([x,y,n])=>TXT(x,y+26,26,n)).join('')}},
+{id:'race',name:'Yarış Pisti',hero:'car',meta:'#fff5e3',hy:184,draw:p=>{seed=5;let crowd='';const cc=['#ff5a5a','#ffd23f','#5aa8ff','#fff','#7bdc6a','#ff9d2e'];
+ for(let r=0;r<3;r++)for(let x=6+r*5;x<480;x+=10)crowd+=`<circle cx="${x}" cy="${80+r*11}" r="3.4" fill="${cc[Math.floor(sr()*cc.length)]}"/>`;
+ let kb='';for(let x=0;x<480;x+=24)kb+=`<rect x="${x}" y="134" width="12" height="6" fill="#d81f2a"/><rect x="${x+12}" y="134" width="12" height="6" fill="#fff"/><rect x="${x}" y="236" width="12" height="6" fill="#d81f2a"/><rect x="${x+12}" y="236" width="12" height="6" fill="#fff"/>`;
+ let ck='';for(let i=0;i<11;i++)for(let j=0;j<2;j++)ck+=`<rect x="${462+j*9}" y="${140+i*9}" width="9" height="9" fill="${(i+j)%2?'#111':'#fff'}"/>`;
+ let fl='';for(let i=0;i<4;i++)for(let j=0;j<6;j++)fl+=`<rect x="${436+j*6}" y="${22+i*6}" width="6" height="6" fill="${(i+j)%2?'#111':'#fff'}"/>`;
+ return `<defs><linearGradient id="${p}rs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#dff3ff"/></linearGradient></defs>
+ <rect width="480" height="120" fill="url(#${p}rs)"/><ellipse cx="90" cy="34" rx="34" ry="11" fill="#fff"/><ellipse cx="250" cy="22" rx="28" ry="9" fill="#fff"/>
+ <rect x="0" y="66" width="480" height="48" fill="#4a505e"/><rect x="0" y="60" width="480" height="8" fill="#d81f2a"/>${crowd}
+ <rect y="112" width="480" height="138" fill="#58b84a"/><rect y="140" width="480" height="96" fill="#3a3d44"/><rect y="186" width="480" height="3" fill="#fff" opacity=".15"/>${kb}${ck}
+ <line x1="434" y1="22" x2="434" y2="132" stroke="#ddd" stroke-width="3"/>${fl}`
+ +arcs(6,'#fff')+PADS.map(([x,y,n])=>`<ellipse cx="${x}" cy="${y}" rx="34" ry="11" fill="#fff"/><ellipse cx="${x}" cy="${y}" rx="24" ry="7" fill="#d81f2a"/><ellipse cx="${x}" cy="${y}" rx="12" ry="3.5" fill="#fff"/>`+TXT(x,y+36,26,n)).join('')}}
+];
+const curW=()=>WORLDS.find(w=>w.id===store.world)||WORLDS[0];
+function applyWorld(){const W=curW();document.documentElement.dataset.world=W.id;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=W.meta}
+function nlPad(x,y,pr,i){const w=curW().id;
+ if(w==='space'){const r=Math.min(13,pr*.6);return `<ellipse cx="${x}" cy="${y}" rx="${pr+4}" ry="${Math.max(3,pr*.22)}" fill="none" stroke="#ffd98a" stroke-width="2" opacity=".7"/><circle cx="${x}" cy="${y}" r="${r}" fill="${PLAN[i%5]}"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.35}" fill="#fff" opacity=".3"/>`}
+ if(w==='pixel'){const z=Math.max(14,Math.min(24,pr*1.1));return `<g shape-rendering="crispEdges"><rect x="${x-z/2}" y="${y-6}" width="${z}" height="12" fill="${GEM[i%5]}"/><rect x="${x-z/2}" y="${y-6}" width="${z}" height="3" fill="#fff" opacity=".45"/><rect x="${x-z/2}" y="${y+3}" width="${z}" height="3" fill="#000" opacity=".25"/></g>`}
+ if(w==='race')return `<ellipse cx="${x}" cy="${y}" rx="${pr}" ry="6" fill="#fff"/><ellipse cx="${x}" cy="${y}" rx="${pr*.6}" ry="3.5" fill="#d81f2a"/>`;
+ return `<ellipse cx="${x}" cy="${y}" rx="${pr}" ry="6" fill="#3fb35f" stroke="#2f9a4d" stroke-width="2"/>`}
+function scene(){const W=curW(),c=C();applyWorld();
+ $('#scene').innerHTML=W.draw('s')+frog(230,W.hy,1.5);$('#logo').innerHTML=frog(0,2,1);
+ $('#worlds').innerHTML=WORLDS.map((w,i)=>`<button class="wd${w.id===W.id?' on':''}" data-w="${w.id}" aria-pressed="${w.id===W.id}"><svg viewBox="0 0 480 250" aria-hidden="true">${w.draw('w'+i)+frog(230,w.hy,1.5,w.hero)}</svg>${w.name}</button>`).join('');
  $('#bname').textContent=c.name;$('#hname').textContent=c.name;$('#hp').textContent=`${c.full} sayıların üzerinde ikişer, üçer, dörder, beşer ve onar ${c.verb}. Ona yardım et, sıradaki sayıyı bul!`;
- $('#chars').innerHTML=CHARS.map(x=>`<button class="ch${x.id===c.id?' on':''}" data-c="${x.id}" aria-pressed="${x.id===c.id}"><svg viewBox="-28 -56 56 60" aria-hidden="true">${frog(0,0,1,x.id)}</svg>${x.name}</button>`).join('')}
+ $('#chars').innerHTML=CHARS.map(x=>`<button class="ch${x.id===c.id?' on':''}" data-c="${x.id}" aria-pressed="${x.id===c.id}"><svg viewBox="-28 -58 56 62" aria-hidden="true">${frog(0,0,1,x.id)}</svg>${x.name}</button>`).join('')}
+$('#worlds').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;store.world=b.dataset.w;store.char=curW().hero;save();scene();renderHome();beep(true);say(curW().name)});
 $('#chars').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;store.char=b.dataset.c;save();scene();beep(true);say(C().name)});
 
 /* oyun */
@@ -396,7 +520,7 @@ function drawNL(){const s=document.getElementById('nl');if(!s||!NL)return;const 
   if(NL.vis.includes(v))h+=`<text class="tl" x="${X(v)}" y="${y+36}" text-anchor="middle">${v}</text>`;
   else if(v%10===0&&!NL.vis.some(w=>Math.abs(w-v)*unit<28))h+=`<text class="tm" x="${X(v)}" y="${y+32}" text-anchor="middle">${v}</text>`}
  const pr=Math.max(8,Math.min(22,hopW*.35));
- for(const v of NL.vis)h+=`<ellipse cx="${X(v)}" cy="${y}" rx="${pr}" ry="6" fill="#3fb35f" stroke="#2f9a4d" stroke-width="2"/>`;
+ NL.vis.forEach((v,i)=>h+=nlPad(X(v),y,pr,i));
  for(let i=1;i<NL.vis.length;i++){const a=X(NL.vis[i-1]),b=X(NL.vis[i]),m=(a+b)/2;
   h+=`<path d="M${a} ${y-6} Q${m} ${y-6-ah*2} ${b} ${y-6}" fill="none" stroke="${NL.c}" stroke-width="3.5" stroke-dasharray="7 5" stroke-linecap="round"/><text class="arcl" x="${m}" y="${y-ah-14}" text-anchor="middle">${NL.d>0?'+':'−'}${NL.s}</text>`}
  let fx=X(NL.frog),fy=y-5;
